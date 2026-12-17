@@ -5,6 +5,8 @@ import { Environment, Sky } from '@react-three/drei';
 import { DetailedRCCPipe } from './components/ProductModels3D';
 import { FlatbedPipeTruck, HighwayCarGLB, HighwayTruckGLB } from './components/IndustrialVehicles';
 import { getAsphaltMaterial, getConcreteMaterial, getSafetyGearMaterials, getSteelPlateMaterial } from './materials';
+import { assetUrl } from '../utils/assetUrl';
+import { AssetErrorBoundary } from '../components/AssetErrorBoundary';
 
 function StylizedHighwayTree({ position = [0, 0, 0], scale = 1 }) {
     const trunkMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5b422f', roughness: 0.92 }), []);
@@ -287,15 +289,17 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
             {/* Moving Highway Traffic Above Grade — Strict Indian Left-Hand Traffic (LHT) */}
             {/* +Z traffic drives on the LEFT (+X side: x=+2.1 inner lane, x=+5.8 outer heavy lane) */}
             {/* -Z traffic drives on the LEFT (-X side: x=-2.1 inner lane, x=-5.8 outer heavy lane) */}
-            <Suspense fallback={null}>
-                <HighwayCarGLB position={[2.1, 0.02, -16]} color="#f5f7fa" direction={1} speed={16} span={46} />
-                <HighwayCarGLB position={[2.1, 0.02, 16]} color="#1769AA" direction={1} speed={16} span={46} />
-                <HighwayCarGLB position={[-2.1, 0.02, -22]} color="#d64527" direction={-1} speed={15} span={46} />
-                {!isMobile && (
-                    <HighwayCarGLB position={[-2.1, 0.02, 14]} color="#4d5966" direction={-1} speed={15} span={46} />
-                )}
-                <HighwayTruckGLB position={[-5.8, 0.02, -6]} direction={-1} speed={9.2} span={46} />
-            </Suspense>
+            <AssetErrorBoundary>
+                <Suspense fallback={null}>
+                    <HighwayCarGLB position={[2.1, 0.02, -16]} color="#f5f7fa" direction={1} speed={16} span={46} />
+                    <HighwayCarGLB position={[2.1, 0.02, 16]} color="#1769AA" direction={1} speed={16} span={46} />
+                    <HighwayCarGLB position={[-2.1, 0.02, -22]} color="#d64527" direction={-1} speed={15} span={46} />
+                    {!isMobile && (
+                        <HighwayCarGLB position={[-2.1, 0.02, 14]} color="#4d5966" direction={-1} speed={15} span={46} />
+                    )}
+                    <HighwayTruckGLB position={[-5.8, 0.02, -6]} direction={-1} speed={9.2} span={46} />
+                </Suspense>
+            </AssetErrorBoundary>
             <FlatbedPipeTruck
                 position={[5.8, 0.02, 10]}
                 rotationY={0}
@@ -378,6 +382,7 @@ export function HighwayUndergroundScene({
     inView = true,
 }) {
     return (
+        <AssetErrorBoundary>
         <Canvas
             shadows
             frameloop={inView ? 'always' : 'demand'}
@@ -394,9 +399,11 @@ export function HighwayUndergroundScene({
             <fog attach="fog" args={['#b8d0e4', 44, 145]} />
 
             <Sky sunPosition={[35, 32, 18]} turbidity={3.5} rayleigh={0.9} />
-            <Suspense fallback={null}>
-                <Environment files="/assets/hdr/industrial_sky.hdr" environmentIntensity={0.85} />
-            </Suspense>
+            <AssetErrorBoundary>
+                <Suspense fallback={null}>
+                    <Environment files={assetUrl('assets/hdr/industrial_sky.hdr')} environmentIntensity={0.85} />
+                </Suspense>
+            </AssetErrorBoundary>
 
             <ambientLight intensity={0.4} />
             <directionalLight
@@ -425,5 +432,6 @@ export function HighwayUndergroundScene({
                 reducedMotion={reducedMotion}
             />
         </Canvas>
+        </AssetErrorBoundary>
     );
 }

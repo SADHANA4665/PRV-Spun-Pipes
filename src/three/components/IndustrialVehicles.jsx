@@ -5,9 +5,10 @@ import { useGLTF } from '@react-three/drei';
 import { SkeletonUtils } from 'three-stdlib';
 import { DetailedRCCPipe } from './ProductModels3D';
 import { getSafetyGearMaterials, getSteelPlateMaterial } from '../materials';
+import { assetUrl } from '../../utils/assetUrl';
 
-useGLTF.preload('/assets/models/car_sedan.glb');
-useGLTF.preload('/assets/models/truck_base.glb');
+useGLTF.preload(assetUrl('assets/models/car_sedan.glb'));
+useGLTF.preload(assetUrl('assets/models/truck_base.glb'));
 
 function TruckWheel({ position = [0, 0, 0], radius = 0.52, width = 0.34, wheelRef }) {
     const mats = useMemo(() => getSafetyGearMaterials(), []);
@@ -433,7 +434,7 @@ export function IndustrialForklift({ position = [0, 0, 0], rotationY = 0, carryP
  */
 export function HighwayCarGLB({ position = [0, 0, 0], color = '#ffffff', direction = 1, speed = 15, span = 48 }) {
     const ref = useRef();
-    const { scene } = useGLTF('/assets/models/car_sedan.glb');
+    const { scene } = useGLTF(assetUrl('assets/models/car_sedan.glb'));
 
     const { cloned, wheels } = useMemo(() => {
         const clone = SkeletonUtils.clone(scene);
@@ -478,7 +479,7 @@ export function HighwayCarGLB({ position = [0, 0, 0], color = '#ffffff', directi
  */
 export function HighwayTruckGLB({ position = [0, 0, 0], direction = 1, speed = 9.5, span = 48 }) {
     const ref = useRef();
-    const { scene, animations } = useGLTF('/assets/models/truck_base.glb');
+    const { scene, animations } = useGLTF(assetUrl('assets/models/truck_base.glb'));
 
     const cloned = useMemo(() => {
         const c = SkeletonUtils.clone(scene);

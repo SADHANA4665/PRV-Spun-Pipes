@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ShieldCheck, MapPin, Award } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/siteData';
+import { assetUrl } from '../utils/assetUrl';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,7 +72,7 @@ export function CompanyIntroSection({ reducedMotion }) {
                     <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-[0_24px_70px_rgba(16,43,70,0.18)]">
                         <img
                             ref={imgRef}
-                            src="/assets/images/factory-yard.jpg"
+                            src={assetUrl('assets/images/factory-yard.jpg')}
                             alt="PRV Spun Pipe RCC pipe manufacturing yard with gantry crane and safety engineers"
                             loading="lazy"
                             className="h-full w-full object-cover will-change-transform"

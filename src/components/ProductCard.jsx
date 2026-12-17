@@ -4,6 +4,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, OrbitControls } from '@react-three/drei';
 import { ArrowUpRight, Box, Eye, Image as ImageIcon, RotateCw } from 'lucide-react';
 import { Product3DModel } from '../three/components/ProductModels3D';
+import { assetUrl } from '../utils/assetUrl';
+import { AssetErrorBoundary } from './AssetErrorBoundary';
 
 const ANGLE_PRESETS = {
     angled: [2.2, 0.95, 3.1],
@@ -120,6 +122,7 @@ export function ProductCard({
                 {/* On-Demand Interactive 3D Three.js Studio Viewport (max 1 active WebGL context in section) */}
                 {is3DActive && (
                     <div className="relative h-full w-full cursor-grab active:cursor-grabbing">
+                        <AssetErrorBoundary>
                         <Canvas
                             shadows
                             dpr={isMobile ? [1, 1.35] : [1, 1.75]}
@@ -133,9 +136,11 @@ export function ProductCard({
                             <ambientLight intensity={0.55} />
                             <directionalLight position={[4, 6, 4]} intensity={1.8} color="#fff7eb" castShadow />
                             <directionalLight position={[-4, 3, -3]} intensity={0.7} color="#8fc4f0" />
-                            <Suspense fallback={null}>
-                                <Environment files="/assets/hdr/studio_light.hdr" environmentIntensity={0.9} />
-                            </Suspense>
+                            <AssetErrorBoundary>
+                                <Suspense fallback={null}>
+                                    <Environment files={assetUrl('assets/hdr/studio_light.hdr')} environmentIntensity={0.9} />
+                                </Suspense>
+                            </AssetErrorBoundary>
                             <CameraAngleRig angleKey={angleKey} />
                             <SpinningProductModel
                                 productId={product.id}
@@ -158,6 +163,7 @@ export function ProductCard({
                                 dampingFactor={0.08}
                             />
                         </Canvas>
+                        </AssetErrorBoundary>
                     </div>
                 )}
 

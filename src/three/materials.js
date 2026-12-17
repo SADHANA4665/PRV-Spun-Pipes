@@ -1,13 +1,15 @@
 import * as THREE from 'three';
+import { assetUrl } from '../utils/assetUrl';
 
 const textureLoader = new THREE.TextureLoader();
 const textureCache = new Map();
 
 function loadTex(url, { isColor = false, repeat = [1, 1] } = {}) {
-    const key = `${url}|${isColor}|${repeat[0]}x${repeat[1]}`;
+    const resolvedUrl = assetUrl(url);
+    const key = `${resolvedUrl}|${isColor}|${repeat[0]}x${repeat[1]}`;
     if (textureCache.has(key)) return textureCache.get(key);
 
-    const tex = textureLoader.load(url);
+    const tex = textureLoader.load(resolvedUrl);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(repeat[0], repeat[1]);

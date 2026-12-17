@@ -4,6 +4,8 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, OrbitControls } from '@react-three/drei';
 import { ArrowUpRight, Image as ImageIcon, RotateCw, X } from 'lucide-react';
 import { Product3DModel } from '../three/components/ProductModels3D';
+import { assetUrl } from '../utils/assetUrl';
+import { AssetErrorBoundary } from './AssetErrorBoundary';
 
 const MODAL_ANGLES = {
     angled: [2.2, 1.0, 3.3],
@@ -60,6 +62,7 @@ export function ProductDetails({ product, onClose }) {
                             />
                         </div>
                     ) : (
+                        <AssetErrorBoundary>
                         <Canvas
                             shadows
                             dpr={[1, 1.75]}
@@ -68,9 +71,11 @@ export function ProductDetails({ product, onClose }) {
                         >
                             <ambientLight intensity={0.55} />
                             <directionalLight position={[5, 6, 5]} intensity={1.9} castShadow />
-                            <Suspense fallback={null}>
-                                <Environment files="/assets/hdr/studio_light.hdr" environmentIntensity={1} />
-                            </Suspense>
+                            <AssetErrorBoundary>
+                                <Suspense fallback={null}>
+                                    <Environment files={assetUrl('assets/hdr/studio_light.hdr')} environmentIntensity={1} />
+                                </Suspense>
+                            </AssetErrorBoundary>
                             <ModalCameraController angle={angle} />
                             <Product3DModel productId={product.id} />
                             <ContactShadows frames={1} position={[0, -0.82, 0]} opacity={0.5} scale={6} blur={2} />
@@ -82,6 +87,7 @@ export function ProductDetails({ product, onClose }) {
                                 maxDistance={6}
                             />
                         </Canvas>
+                        </AssetErrorBoundary>
                     )}
 
                     {/* Angle & View Mode Controls */}

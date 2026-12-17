@@ -4,6 +4,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Sky } from '@react-three/drei';
 import { FlatbedPipeTruck } from './components/IndustrialVehicles';
 import { getAsphaltMaterial, getSafetyGearMaterials, getSteelPlateMaterial } from './materials';
+import { assetUrl } from '../utils/assetUrl';
+import { AssetErrorBoundary } from '../components/AssetErrorBoundary';
 
 function LogisticsCorridor({ isMobile, reducedMotion }) {
     const asphaltMat = useMemo(() => getAsphaltMaterial([2, 24]), []);
@@ -103,6 +105,7 @@ function TrackingCamera({ reducedMotion }) {
 
 export function LogisticsScene3D({ isMobile, reducedMotion, inView = true }) {
     return (
+        <AssetErrorBoundary>
         <Canvas
             shadows
             frameloop={inView ? 'always' : 'demand'}
@@ -114,14 +117,17 @@ export function LogisticsScene3D({ isMobile, reducedMotion, inView = true }) {
             <color attach="background" args={['#b9d2e6']} />
             <fog attach="fog" args={['#b9d2e6', 32, 95]} />
             <Sky sunPosition={[30, 24, 16]} turbidity={3.5} />
-            <Suspense fallback={null}>
-                <Environment files="/assets/hdr/industrial_sky.hdr" environmentIntensity={0.85} />
-            </Suspense>
+            <AssetErrorBoundary>
+                <Suspense fallback={null}>
+                    <Environment files={assetUrl('assets/hdr/industrial_sky.hdr')} environmentIntensity={0.85} />
+                </Suspense>
+            </AssetErrorBoundary>
             <ambientLight intensity={0.4} />
             <directionalLight position={[18, 26, 14]} intensity={2.1} color="#fff4df" castShadow />
 
             <LogisticsCorridor isMobile={isMobile} reducedMotion={reducedMotion} />
             <TrackingCamera reducedMotion={reducedMotion} />
         </Canvas>
+        </AssetErrorBoundary>
     );
 }

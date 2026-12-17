@@ -17,6 +17,8 @@ import {
     getSafetyGearMaterials,
     getSteelPlateMaterial,
 } from './materials';
+import { assetUrl } from '../utils/assetUrl';
+import { AssetErrorBoundary } from '../components/AssetErrorBoundary';
 
 /**
  * Overhead double-girder industrial gantry crane travelling on steel rails & hoisting an RCC pipe
@@ -465,6 +467,7 @@ export function HeroIndustrialWorld({
     const shadowSize = isMobile ? 1024 : 2048;
 
     return (
+        <AssetErrorBoundary>
         <Canvas
             shadows
             frameloop={inView ? 'always' : 'demand'}
@@ -483,9 +486,11 @@ export function HeroIndustrialWorld({
 
             {/* Natural daytime sky + Poly Haven industrial HDRI reflections */}
             <Sky sunPosition={[45, 28, 22]} turbidity={4.2} rayleigh={1.1} mieCoefficient={0.005} />
-            <Suspense fallback={null}>
-                <Environment files="/assets/hdr/industrial_sky.hdr" environmentIntensity={0.85} />
-            </Suspense>
+            <AssetErrorBoundary>
+                <Suspense fallback={null}>
+                    <Environment files={assetUrl('assets/hdr/industrial_sky.hdr')} environmentIntensity={0.85} />
+                </Suspense>
+            </AssetErrorBoundary>
 
             <hemisphereLight args={['#dceeff', '#3a4652', 0.55]} />
             <directionalLight
@@ -535,8 +540,9 @@ export function HeroIndustrialWorld({
             <IndustrialForklift position={[-7.5, 0, -1.2]} rotationY={0.85} carryPipe />
 
             {/* Real rigged 3D workers & engineers wearing hard hats and reflective vests */}
-            <Suspense fallback={null}>
-                <RealisticWorker
+            <AssetErrorBoundary>
+                <Suspense fallback={null}>
+                    <RealisticWorker
                     position={[3.8, 0, -2.2]}
                     rotationY={-0.7}
                     mode="inspect"
@@ -584,7 +590,8 @@ export function HeroIndustrialWorld({
                         phase={2.2}
                     />
                 )}
-            </Suspense>
+                </Suspense>
+            </AssetErrorBoundary>
 
             <ContactShadows
                 frames={1}
@@ -602,5 +609,6 @@ export function HeroIndustrialWorld({
                 reducedMotion={reducedMotion}
             />
         </Canvas>
+        </AssetErrorBoundary>
     );
 }

@@ -4,8 +4,9 @@ import { createPortal, useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { SkeletonUtils } from 'three-stdlib';
 import { getSafetyGearMaterials } from '../materials';
+import { assetUrl } from '../../utils/assetUrl';
 
-useGLTF.preload('/assets/models/engineer_rigged.glb');
+useGLTF.preload(assetUrl('assets/models/engineer_rigged.glb'));
 
 /**
  * Safety Hard Hat rendered inside the rigged character's head bone via R3F createPortal
@@ -88,7 +89,7 @@ export function RealisticWorker({
     coatTint = '#1b3b5c',
 }) {
     const groupRef = useRef();
-    const { scene, animations } = useGLTF('/assets/models/engineer_rigged.glb');
+    const { scene, animations } = useGLTF(assetUrl('assets/models/engineer_rigged.glb'));
 
     const { clonedScene, headBone, torsoBone, rightArmBone, leftArmBone } = useMemo(() => {
         const clone = SkeletonUtils.clone(scene);

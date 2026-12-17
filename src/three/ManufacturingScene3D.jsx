@@ -11,6 +11,8 @@ import {
     getSafetyGearMaterials,
     getSteelPlateMaterial,
 } from './materials';
+import { assetUrl } from '../utils/assetUrl';
+import { AssetErrorBoundary } from '../components/AssetErrorBoundary';
 
 /**
  * Helical steel reinforcement cage assembly
@@ -228,13 +230,15 @@ function ManufacturingFloor({ activeStep, isMobile, reducedMotion }) {
             </group>
 
             {/* PPE-equipped Engineers & Operators across stations */}
-            <Suspense fallback={null}>
-                <RealisticWorker position={[-13.8, 0, 2.1]} rotationY={0.4} mode="inspect" helmetColor="yellow" vestColor="#F07828" />
-                <RealisticWorker position={[-4.2, 0, 2.2]} rotationY={-0.6} mode="guide" helmetColor="yellow" vestColor="#E8B64B" phase={0.7} />
-                <RealisticWorker position={[2.2, 0, 2.0]} rotationY={-0.9} mode="inspect" helmetColor="white" vestColor="#F07828" phase={1.3} />
-                <RealisticWorker position={[14.2, 0, 2.1]} rotationY={-0.7} mode="guide" helmetColor="yellow" vestColor="#F07828" phase={2.1} />
-                <RealisticWorker position={[19.8, 0, 1.8]} rotationY={-1.1} mode="inspect" helmetColor="white" vestColor="#E8B64B" phase={0.3} />
-            </Suspense>
+            <AssetErrorBoundary>
+                <Suspense fallback={null}>
+                    <RealisticWorker position={[-13.8, 0, 2.1]} rotationY={0.4} mode="inspect" helmetColor="yellow" vestColor="#F07828" />
+                    <RealisticWorker position={[-4.2, 0, 2.2]} rotationY={-0.6} mode="guide" helmetColor="yellow" vestColor="#E8B64B" phase={0.7} />
+                    <RealisticWorker position={[2.2, 0, 2.0]} rotationY={-0.9} mode="inspect" helmetColor="white" vestColor="#F07828" phase={1.3} />
+                    <RealisticWorker position={[14.2, 0, 2.1]} rotationY={-0.7} mode="guide" helmetColor="yellow" vestColor="#F07828" phase={2.1} />
+                    <RealisticWorker position={[19.8, 0, 1.8]} rotationY={-1.1} mode="inspect" helmetColor="white" vestColor="#E8B64B" phase={0.3} />
+                </Suspense>
+            </AssetErrorBoundary>
 
             {/* Active station highlight floor marker */}
             <mesh
@@ -269,6 +273,7 @@ function ManufacturingCameraRig({ activeStep, reducedMotion }) {
 
 export function ManufacturingScene3D({ activeStep, isMobile, reducedMotion, inView = true }) {
     return (
+        <AssetErrorBoundary>
         <Canvas
             shadows
             frameloop={inView ? 'always' : 'demand'}
@@ -279,9 +284,11 @@ export function ManufacturingScene3D({ activeStep, isMobile, reducedMotion, inVi
         >
             <color attach="background" args={['#171C22']} />
             <fog attach="fog" args={['#171C22', 20, 56]} />
-            <Suspense fallback={null}>
-                <Environment files="/assets/hdr/studio_light.hdr" environmentIntensity={0.75} />
-            </Suspense>
+            <AssetErrorBoundary>
+                <Suspense fallback={null}>
+                    <Environment files={assetUrl('assets/hdr/studio_light.hdr')} environmentIntensity={0.75} />
+                </Suspense>
+            </AssetErrorBoundary>
 
             <ambientLight intensity={0.4} />
             <directionalLight
@@ -297,5 +304,6 @@ export function ManufacturingScene3D({ activeStep, isMobile, reducedMotion, inVi
             <ManufacturingFloor activeStep={activeStep} isMobile={isMobile} reducedMotion={reducedMotion} />
             <ManufacturingCameraRig activeStep={activeStep} reducedMotion={reducedMotion} />
         </Canvas>
+        </AssetErrorBoundary>
     );
 }
