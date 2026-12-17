@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>PRV Spun Pipe | Building strong foundations</title>
+  <meta name="claude:search"
+    content="Cinematic scroll-driven 3D homepage for PRV Spun Pipe, a concrete drainage, spun, Hume and RCC pipe manufacturer. Scroll to fly from a factory through a giant pipe, product showcase, pipe manufacturing, an expressway cut-away revealing underground concrete drainage, infrastructure projects and a South India service map. Navy, blue and gold industrial look.">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --navy: #082B52;
+      --blue: #075DA8;
+      --grey: #EDF3F8;
+      --conc: #AEB9C2;
+      --gold: #F5C52E;
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0
+    }
+
+    html {
+      background: var(--navy)
+    }
+
+    body {
+      font-family: 'Hanken Grotesk', system-ui, sans-serif;
+      color: #fff;
+      background: var(--navy);
+      overflow-x: hidden
+    }
+
+    #c {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    #hv {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      mix-blend-mode: screen;
+      opacity: 0;
+      pointer-events: none;
+      display: none
+    }
+
+    #scroll {
+      height: 1100vh
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 5vw 14px;
+      background: linear-gradient(#082B52cc, #082B5200)
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 800 22px 'Big Shoulders Display', sans-serif;
+      letter-spacing: .06em;
+      color: #fff;
+      text-decoration: none
+    }
+
+    nav {
+      display: flex;
+      gap: 22px;
+      align-items: center
+    }
+
+    nav a {
+      color: var(--grey);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: .85
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      opacity: 1;
+      color: var(--gold)
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--navy);
+      font: 700 15px 'Hanken Grotesk', sans-serif;
+      padding: 14px 26px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+      transition: transform .25s, box-shadow .25s
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px #F5C52E55
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: #fff;
+      border: 1.5px solid #ffffff88
+    }
+
+    .btn.ghost:hover {
+      border-color: var(--gold);
+      box-shadow: none
+    }
+
+    .panel {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      padding: 90px 6vw 60px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none
+    }
+
+    .panel.on {
+      pointer-events: auto
+    }
+
+    .glass {
+      background: rgba(8, 43, 82, .58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 16px;
+      padding: clamp(18px, 3vw, 34px);
+      max-width: 560px
+    }
+
+    h1,
+    h2 {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: .95;
+      letter-spacing: .01em
+    }
+
+    h1 {
+      font-size: clamp(40px, 6.6vw, 100px);
+      max-width: 15ch;
+      text-shadow: 0 4px 40px #00000066
+    }
+
+    h2 {
+      font-size: clamp(34px, 4.6vw, 66px);
+      margin-bottom: 14px
+    }
+
+    p {
+      line-height: 1.6;
+      color: var(--grey);
+      max-width: 60ch
+    }
+
+    .hero {
+      align-items: flex-end
+    }
+
+    .hero p {
+      font-size: clamp(16px, 1.6vw, 21px);
+      margin: 22px 0 28px
+    }
+
+    .row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      width: 100%
+    }
+
+    .card {
+      text-align: left;
+      color: #fff;
+      font: inherit;
+      background: rgba(8, 43, 82, .6);
+      backdrop-filter: blur(12px);
+      border: 1px solid #ffffff2a;
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: .3s
+    }
+
+    .card b {
+      display: block;
+      font: 800 22px 'Big Shoulders Display', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      margin-bottom: 6px
+    }
+
+    .card span {
+      font-size: 13px;
+      color: var(--conc);
+      line-height: 1.45;
+      display: block
+    }
+
+    .card:hover,
+    .card.hot {
+      border-color: var(--gold);
+      transform: translateY(-6px);
+      background: rgba(7, 93, 168, .6)
+    }
+
+    .col {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      gap: 16px
+    }
+
+    ol {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      margin-top: 6px
+    }
+
+    li {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border-left: 3px solid #ffffff30;
+      color: var(--conc);
+      transition: .35s;
+      font-size: 15px
+    }
+
+    li.on {
+      border-color: var(--gold);
+      color: #fff;
+      background: #ffffff14;
+      transform: translateX(8px)
+    }
+
+    .cap {
+      display: inline-block;
+      margin-top: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      min-height: 1.4em
+    }
+
+    .right {
+      justify-content: flex-end
+    }
+
+    .map {
+      width: min(40vw, 420px);
+      max-height: 70vh;
+      filter: drop-shadow(0 20px 40px #0008)
+    }
+
+    .rg {
+      fill: var(--blue);
+      fill-opacity: .25;
+      stroke: #fff;
+      stroke-opacity: .55;
+      stroke-width: 1.5;
+      transition: fill .4s
+    }
+
+    .rg.lit {
+      fill: var(--gold)
+    }
+
+    .dot {
+      fill: #fff;
+      animation: pl 2s infinite
+    }
+
+    @keyframes pl {
+      50% {
+        opacity: .25
+      }
+    }
+
+    .map text {
+      font: 700 11px 'Hanken Grotesk', sans-serif;
+      fill: #fff;
+      paint-order: stroke;
+      stroke: #082B52;
+      stroke-width: 3px
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%
+    }
+
+    .big {
+      font: 800 clamp(40px, 5vw, 72px)/1 'Big Shoulders Display', sans-serif;
+      color: var(--gold)
+    }
+
+    .end {
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px
+    }
+
+    .end h2 {
+      font-size: clamp(46px, 9vw, 140px);
+      margin: 0
+    }
+
+    .end p {
+      text-align: center
+    }
+
+    .pulse {
+      position: relative;
+      font-size: 17px;
+      padding: 18px 40px
+    }
+
+    .pulse::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 999px;
+      border: 2px solid var(--gold);
+      animation: rp 2.2s infinite
+    }
+
+    @keyframes rp {
+      from {
+        opacity: .9;
+        transform: scale(1)
+      }
+
+      to {
+        opacity: 0;
+        transform: scale(1.25)
+      }
+    }
+
+    .rail {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      height: 36vh;
+      width: 3px;
+      background: #ffffff26;
+      transform: translateY(-50%);
+      z-index: 15;
+      border-radius: 3px
+    }
+
+    .rail i {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      background: var(--gold);
+      border-radius: 3px;
+      height: 0
+    }
+
+    .hint {
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      font-size: 13px;
+      color: var(--conc);
+      letter-spacing: .08em;
+      transition: opacity .4s
+    }
+
+    @media(max-width:860px) {
+      nav a {
+        display: none
+      }
+
+      .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px
+      }
+
+      .card {
+        padding: 10px
+      }
+
+      .card span {
+        display: none
+      }
+
+      .card b {
+        font-size: 17px;
+        margin: 0
+      }
+
+      .grid3 {
+        grid-template-columns: 1fr
+      }
+
+      .map {
+        width: 62vw
+      }
+
+      .panel {
+        padding: 80px 5vw 40px
+      }
+
+      .rail {
+        display: none
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      .pulse::after,
+      .dot {
+        animation: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="c" aria-label="Animated 3D scene of a concrete pipe factory, highway and underground drainage"></canvas>
+  <video id="hv" muted loop playsinline></video>
+  <header>
+    <a class="logo" href="#" data-p="0"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="12" fill="none" stroke="#F5C52E" stroke-width="5" />
+        <circle cx="15" cy="15" r="5" fill="#082B52" stroke="#AEB9C2" stroke-width="1.5" />
+      </svg>PRV SPUN PIPE</a>
+    <nav><a href="#" data-p=".2">Products</a><a href="#" data-p=".34">Manufacturing</a><a href="#"
+        data-p=".56">Underground</a><a href="#" data-p=".73">Projects</a><a href="#" data-p=".83">Regions</a><a href="#"
+        data-p=".9">Quality</a><a class="btn" href="#" data-p=".97" style="padding:10px 20px">Contact Us</a></nav>
+  </header>
+  <div class="rail" aria-hidden="true"><i id="fill"></i></div>
+  <div class="hint" id="hint">Scroll to travel</div>
+
+  <section class="panel hero" data-a="-1" data-b=".085">
+    <div>
+      <h1>Building strong foundations for tomorrow’s infrastructure.</h1>
+      <p>30+ Years of Expertise in Concrete Drainage &amp; Infrastructure Solutions.</p>
+      <div class="row"><a class="btn" href="#" data-p=".2">Explore Products</a><a class="btn ghost" href="#"
+          data-p=".97">Contact Us</a></div>
+    </div>
+  </section>
+
+  <section class="panel" data-a=".1" data-b=".175">
+    <div class="glass">
+      <h2>Thirty years inside the pipe</h2>
+      <p>PRV Spun Pipe is a trusted manufacturer and supplier of concrete drainage pipes, spun pipes, Hume pipes, RCC
+        pipes and infrastructure products, with more than 30 years of industry experience.</p>
+    </div>
+  </section>
+
+  <section class="panel col" data-a=".185" data-b=".32">
+    <div class="glass">
+      <h2>Four concrete products. Hover to spin.</h2>
+    </div>
+    <div class="cards" id="cards">
+      <button class="card" data-i="0"><b>Concrete Drainage Pipes</b><span>Stormwater and drainage lines for roads,
+          estates and civil works.</span></button>
+      <button class="card" data-i="1"><b>Concrete Spun Pipes</b><span>Spun for dense, uniform walls and a smooth
+          bore.</span></button>
+      <button class="card" data-i="2"><b>Hume Pipes</b><span>Reinforced pipes for culverts and heavy
+          drainage.</span></button>
+      <button class="card" data-i="3"><b>RCC Pipes</b><span>Reinforced cement concrete pipes for load-bearing
+          infrastructure.</span></button>
+    </div>
+  </section>
+
+  <section class="panel" data-a=".335" data-b=".505">
+    <div class="glass">
+      <h2>From raw material to finished pipe</h2>
+      <ol id="mf">
+        <li>Raw material preparation</li>
+        <li>Concrete mixing</li>
+        <li>Reinforcement steel cage production</li>
+        <li>Concrete spinning and moulding</li>
+        <li>Curing and demoulding</li>
+        <li>Quality inspection</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel col" data-a=".535" data-b=".705">
+    <div class="glass">
+      <h2>Beneath every expressway</h2>
+      <p>Scroll down through the carriageway into the soil. Thick-walled grey reinforced concrete pipes carry stormwater
+        under the traffic, joint by joint, into drainage chambers.</p><span class="cap" id="hc">Expressway
+        surface</span>
+    </div>
+  </section>
+
+  <section class="panel" data-a=".72" data-b=".805">
+    <div class="glass">
+      <h2>Built into every kind of project</h2>
+      <ol id="pj">
+        <li>Expressways</li>
+        <li>Highways and NHAI projects</li>
+        <li>Airports</li>
+        <li>Ports</li>
+        <li>Logistics parks</li>
+        <li>Real estate projects</li>
+        <li>SIDCO and SIPCOT estates</li>
+        <li>Civil construction and PWD works</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel" data-a=".815" data-b=".885" style="justify-content:space-between;gap:20px">
+    <div class="glass">
+      <h2>Serving South India</h2>
+      <p>Tamil Nadu, Andhra Pradesh, Kerala and Karnataka.</p>
+    </div>
+    <svg class="map" viewBox="40 20 270 380" role="img"
+      aria-label="Stylised map of Tamil Nadu, Andhra Pradesh, Kerala and Karnataka">
+      <path class="rg" d="M60 60L120 40L175 70L170 140L150 190L105 210L85 170L70 110Z" />
+      <path class="rg" d="M175 70L235 50L290 90L260 160L215 200L175 205L150 190L170 140Z" />
+      <path class="rg" d="M150 190L175 205L215 200L235 230L215 300L175 380L140 330L120 280L115 225L105 210Z" />
+      <path class="rg" d="M85 185L105 210L115 225L120 280L140 330L118 300L92 250L78 205Z" />
+      <circle class="dot" cx="118" cy="120" r="4" />
+      <circle class="dot" cx="225" cy="120" r="4" />
+      <circle class="dot" cx="170" cy="270" r="4" />
+      <circle class="dot" cx="100" cy="245" r="4" />
+      <text x="82" y="105">Karnataka</text><text x="190" y="108">Andhra Pradesh</text><text x="150" y="288">Tamil
+        Nadu</text><text x="48" y="262">Kerala</text>
+    </svg>
+  </section>
+
+  <section class="panel" data-a=".89" data-b=".94">
+    <div class="grid3">
+      <div class="glass">
+        <div class="big">30+</div>
+        <p>Years of experience in concrete drainage and infrastructure products.</p>
+      </div>
+      <div class="glass">
+        <h2 style="font-size:clamp(30px,3.4vw,48px)">Bureau Veritas</h2>
+        <p>Quality commitment supported by Bureau Veritas Certifications. Verified certificate artwork and details will
+          be added here.</p>
+      </div>
+      <div class="glass">
+        <h2 style="font-size:clamp(30px,3.4vw,48px)">Project experience</h2>
+        <p>Expressways, NHAI, PWD, ports, airports, logistics parks, real estate and industrial estates.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel end" data-a=".945" data-b="2">
+    <h2>PRV Spun Pipe</h2>
+    <p>Building strong foundations for tomorrow’s infrastructure.</p><a class="btn pulse" href="#contact"
+      id="cta">Contact Us</a>
+    <p id="cmsg" style="display:none;font-size:14px">Contact details will be added here by PRV Spun Pipe.</p>
+  </section>
+  <div id="scroll"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const HERO_VIDEO = ''; // set to your Kling clip URL to blend it into the hero
+    const S = { p: 0, hot: -1 }, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.to(S, { p: 1, ease: 'none', scrollTrigger: { trigger: '#scroll', start: 'top top', end: 'bottom bottom', scrub: RM ? true : 1.3 } });
+    if (HERO_VIDEO) { const v = $('#hv'); v.src = HERO_VIDEO; v.style.display = 'block'; v.play().catch(() => { }) }
+
+    const R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: innerWidth > 800, powerPreference: 'high-performance' });
+    R.setPixelRatio(Math.min(devicePixelRatio, 1.75)); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping;
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x061f3d); sc.fog = new THREE.FogExp2(0x061f3d, .011);
+    const cam = new THREE.PerspectiveCamera(55, 1, .1, 600);
+    sc.add(new THREE.HemisphereLight(0xbcd8ff, 0x1a2a3a, .75));
+    const sun = new THREE.DirectionalLight(0xfff1d0, 1.1); sun.position.set(20, 30, 10); sc.add(sun);
+    const PL = (c, i, d, x, y, z) => { const l = new THREE.PointLight(c, i, d); l.position.set(x, y, z); sc.add(l); return l };
+    PL(0xffe2a0, 1.3, 30, 0, 3.2, -13); PL(0xffffff, 1, 50, 0, 10, -46); PL(0xF5C52E, .9, 40, 0, 6, -50); PL(0xffffff, 1, 70, 0, 12, -112);
+    const wl = PL(0xffb040, 0, 14, 0, 3, -104); PL(0x4da3ff, 1.5, 45, 0, -4, -185); PL(0xF5C52E, .8, 50, 0, -3, -215); PL(0xffffff, 1, 90, 0, 20, -300); PL(0xffe2a0, 1.2, 40, 0, 3.5, -360);
+
+    function tex(rep) {
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#9ea8b0'; x.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 4500; i++) { const v = 110 + Math.random() * 100 | 0; x.fillStyle = `rgba(${v},${v + 4},${v + 9},.5)`; x.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2) }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 2); return t
+    }
+    function winTex() {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#10273f'; x.fillRect(0, 0, 64, 64);
+      for (let i = 0; i < 4; i++)for (let j = 0; j < 4; j++) { x.fillStyle = Math.random() > .35 ? '#f5d77a' : '#24415f'; x.fillRect(i * 16 + 4, j * 16 + 4, 8, 9) }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 5); return t
+    }
+    const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .8, metalness: .1 }, o));
+    const conc = mat(0xd5dce2, { map: tex(), roughness: .95, metalness: 0, side: THREE.DoubleSide });
+    const steel = mat(0x6b7886, { metalness: .8, roughness: .4 }), gold = mat(0xF5C52E, { emissive: 0x5a4200, roughness: .5 }), navy = mat(0x082B52), blue = mat(0x075DA8), dark = mat(0x1a232c), asph = mat(0x20262c, { roughness: 1 }), glass = mat(0x9fd0ff, { emissive: 0x1d4a78, metalness: .6, roughness: .2 });
+    const mk = (g, m, x = 0, y = 0, z = 0, par = sc) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); par.add(o); return o };
+    const B = (w, h, d, m, x, y, z, par) => mk(new THREE.BoxGeometry(w, h, d), m, x, y, z, par);
+    const Cy = (rt, rb, h, m, x, y, z, par, s = 20) => mk(new THREE.CylinderGeometry(rt, rb, h, s), m, x, y, z, par);
+    const plane = (w, d, m, x, y, z) => { const o = mk(new THREE.PlaneGeometry(w, d), m, x, y, z); o.rotation.x = -Math.PI / 2; return o };
+    function lathe(r, len, t, phi) { const q = [[r - t, 0], [r + .14, 0], [r + .14, .4], [r, .4], [r, len], [r - t, len], [r - t, 0]].map(v => new THREE.Vector2(v[0], v[1])); return new THREE.LatheGeometry(q, 48, 0, phi || 6.2832) }
+    function pipeA(ax, r, len, t, m, phi) {
+      const g = new THREE.Group(), w = new THREE.Group(), o = new THREE.Mesh(lathe(r, len, t, phi), m); o.position.y = -len / 2; w.add(o);
+      if (ax === 'z') w.rotation.x = Math.PI / 2; else if (ax === 'x') w.rotation.z = -Math.PI / 2; g.add(w); return g
+    }
+    function cage(r, len, n = 12) {
+      const g = new THREE.Group(); for (let i = 0; i < n; i++) { const a = i / n * 6.283; Cy(.03, .03, len, steel, Math.cos(a) * r, 0, Math.sin(a) * r, g, 5) }
+      for (let y = -len / 2 + .2; y < len / 2; y += .45)mk(new THREE.TorusGeometry(r, .022, 5, 36), steel, 0, y, 0, g).rotation.x = Math.PI / 2; return g
+    }
+    const A = [];
+    function worker(par, c, x, z, amp, ph) {
+      const g = new THREE.Group(); g.scale.setScalar(1.5);
+      const lg = [-.13, .13].map(px => { const p = new THREE.Group(); p.position.set(px, .8, 0); B(.18, .8, .2, dark, 0, -.4, 0, p); g.add(p); return p });
+      B(.5, .7, .3, mat(c), 0, 1.15, 0, g); mk(new THREE.SphereGeometry(.17, 10, 8), mat(0xe0b090), 0, 1.7, 0, g); mk(new THREE.SphereGeometry(.2, 10, 6, 0, 6.28, 0, 1.6), gold, 0, 1.75, 0, g);
+      g.position.set(x, 0, z); par.add(g);
+      A.push(T => { const s = Math.sin(T * .4 + ph); g.position.z = z + s * amp; g.rotation.y = Math.cos(T * .4 + ph) > 0 ? 0 : Math.PI; lg[0].rotation.x = Math.sin(T * 6) * .6; lg[1].rotation.x = -Math.sin(T * 6) * .6 })
+    }
+    function pts(n, fn, size, col, op) {
+      const g = new THREE.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++)a.set(fn(i), i * 3);
+      g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ size, color: col, transparent: true, opacity: op, depthWrite: false })); m.frustumCulled = false; sc.add(m); return m
+    }
+    function drift(m, dy, lo, hi, dt) { const a = m.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) { a[i] += dy * dt; if (dy > 0 && a[i] > hi) a[i] = lo; if (dy < 0 && a[i] < lo) a[i] = hi } m.geometry.attributes.position.needsUpdate = true }
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    /* ---------- HERO: factory ---------- */
+    plane(240, 190, mat(0x1b2b3a, { roughness: 1 }), 0, 0, -62);
+    plane(240, 9, asph, 0, .03, 9);
+    for (let i = -10; i < 10; i++)B(3, .02, .25, mat(0xffffff), i * 6, .06, 9, sc);
+    const hero = pipeA('z', 3.2, 14, .5, conc); hero.position.set(0, 3.2, -13); sc.add(hero);
+    for (let i = 0; i < 3; i++)mk(new THREE.TorusGeometry(2.7, .06, 6, 40), steel, 0, 3.2, -8 - i * 4.5, sc);
+    for (let i = 0; i < 7; i++) { const p = pipeA('x', 1.2, 3.2, .3, conc); p.position.set(-14 + (i % 4) * 3.4, 1.2 + (i > 3 ? 2.2 : 0), -2 - (i > 3 ? 1.5 : 0) + (i > 3 ? 0 : 0)); if (i > 3) p.position.x += 1.7 - 14 + 14; sc.add(p); p.position.x = i < 4 ? -16 + i * 3.5 : -14.2 + (i - 4) * 3.5 }
+    B(26, 11, 16, mat(0x3b4f63), -26, 5.5, -36, sc); B(20, 8, 14, mat(0x2f4559), 24, 4, -38, sc);
+    for (let i = 0; i < 6; i++)B(3, 1.2, .1, mat(0xffe29a, { emissive: 0xffc860, emissiveIntensity: .8 }), -34 + i * 4.2, 6, -27.9, sc);
+    const smokeSrc = [[-36, -32], [-31, -33]]; smokeSrc.forEach(s => Cy(1.1, 1.5, 16, mat(0x4a5d70), s[0], 8, s[1], sc));
+    const smoke = pts(90, () => { const s = smokeSrc[Math.random() * 2 | 0]; return [s[0] + rnd(-1, 1), rnd(16, 32), s[1] + rnd(-1, 1)] }, .9, 0x8aa0b5, .35);
+    const gx = mat(0xF5C52E, { roughness: .6 });[-1, 1].forEach(s => B(.6, 9, .6, gx, 16 + s * 8, 4.5, -12, sc)); B(18, .7, 1, gx, 16, 9, -12, sc);
+    const trol = B(1.2, .8, 1.2, dark, 16, 8.3, -12, sc), cab = Cy(.04, .04, 4, steel, 16, 6, -12, sc, 6), hk = B(.8, .6, .8, gx, 16, 4, -12, sc);
+    A.push(T => { const x = 16 + Math.sin(T * .3) * 6; trol.position.x = cab.position.x = hk.position.x = x; hk.position.y = 3.2 + Math.sin(T * .6) * .8 });
+    const exc = new THREE.Group(); exc.position.set(10, 0, -3); sc.add(exc); B(3, .8, 4.5, dark, 0, .6, 0, exc); B(2, 1.6, 2, gx, 0, 1.7, 0, exc);
+    const arm = new THREE.Group(); arm.position.set(0, 2.2, 1); exc.add(arm); B(.5, .5, 4.5, gx, 0, 0, 2, arm); B(1, .8, .5, dark, 0, 0, 4.3, arm); A.push(T => { arm.rotation.x = -.4 + Math.sin(T * .8) * .4; exc.rotation.y = -.5 + Math.sin(T * .3) * .3 });
+    function truck() {
+      const g = new THREE.Group(); B(2.4, .6, 9, dark, 0, .7, 0, g); B(2.5, 2.2, 2.2, blue, 0, 1.9, 3.3, g); B(2, .8, .1, glass, 0, 2.3, 4.45, g);
+      const p = pipeA('z', .95, 5.5, .25, conc); p.position.set(0, 1.9, -1); g.add(p);[-3, 0, 3].forEach(z => [-1.2, 1.2].forEach(x => Cy(.55, .55, .4, dark, x, .55, z, g, 12).rotation.z = Math.PI / 2)); return g
+    }
+    const trucks = [0, 1].map(i => { const t = truck(); t.position.set(-40 + i * 38, 0, 7.2 + i * 3); t.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; sc.add(t); return t });
+    A.push((T, dt) => trucks.forEach((t, i) => { t.position.x += (i ? -1 : 1) * dt * (5 + i * 2); if (Math.abs(t.position.x) > 48) t.position.x = -Math.sign(t.position.x) * 48 }));
+    worker(sc, 0x075DA8, -6, 2, 3, 0); worker(sc, 0x075DA8, 6, 4, 3, 2); worker(sc, 0xF5C52E, 13, -8, 2, 4);
+
+    /* ---------- PRODUCTS ---------- */
+    const prod = [{ r: 1.5, l: 3.6, t: .34 }, { r: 1.3, l: 4.2, t: .3 }, { r: 1.7, l: 3.2, t: .42 }, { r: 1.9, l: 3, t: .52 }].map((d, i) => {
+      const g = new THREE.Group(), s = new THREE.Group(); s.add(pipeA('y', d.r, d.l, d.t, conc, 5.2)); s.add(cage(d.r - d.t / 2, d.l, i === 1 ? 18 : 12));
+      if (i === 1) for (let k = 0; k < 4; k++)mk(new THREE.TorusGeometry(d.r + .02, .05, 6, 40), conc, 0, -d.l / 2 + .8 + k * .85, 0, s).rotation.x = Math.PI / 2;
+      g.add(s); g.rotation.x = .55; const x = -10.5 + i * 7; g.position.set(x, 2.9, -52); sc.add(g);
+      mk(new THREE.CylinderGeometry(3, 3.2, .3, 40), dark, x, .15, -52); mk(new THREE.TorusGeometry(3.05, .06, 6, 50), gold, x, .32, -52).rotation.x = Math.PI / 2;
+      return { g, s, sc: 1 }
+    });
+
+    /* ---------- MANUFACTURING ---------- */
+    const mfg = new THREE.Group(); sc.add(mfg); const sz = i => -80 - i * 12;
+    for (let i = 0; i < 6; i++)B(9, .25, 9, mat(0x26323e), 0, .12, sz(i), mfg);
+    // 0 raw
+    [[0xc8b48a, -2, 1.4], [0x8c949c, 1.5, 1.1], [0xaab0b6, 0, -2.5]].forEach(h => Cy(.1, h[2] * 1.4, h[2] * 1.5, mat(h[0], { roughness: 1 }), h[1], h[2] * .75, sz(0) + (h[1] > 1 ? 1 : -1), mfg, 14));
+    for (let k = 0; k < 4; k++)B(1, .4, .6, mat(0xeeeeee), -3, .45 + k * .4, sz(0) + 2, mfg);
+    // 1 mixer
+    const mix = new THREE.Group(); mix.position.set(0, 2.6, sz(1)); mix.rotation.z = .5; mfg.add(mix); Cy(1.8, 1.2, 3.2, mat(0x075DA8, { metalness: .4 }), 0, 0, 0, mix, 24); for (let k = 0; k < 3; k++)B(.3, 3, .2, gold, Math.cos(k * 2.1) * 1.6, 0, Math.sin(k * 2.1) * 1.6, mix);
+    B(.4, 3, .4, steel, -1.6, 1.4, sz(1), mfg); B(.4, 3, .4, steel, 1.6, 1.4, sz(1), mfg);
+    // 2 cage
+    const cg = cage(1.5, 5, 14); cg.rotation.x = Math.PI / 2; const cgw = new THREE.Group(); cgw.position.set(0, 1.9, sz(2)); cgw.add(cg); mfg.add(cgw);
+    // 3 spinner
+    const sp = pipeA('z', 1.7, 5.4, .42, conc); sp.position.set(0, 1.9, sz(3)); mfg.add(sp);[-1.6, 1.6].forEach(z => Cy(.5, .5, 2, steel, 0, .7, sz(3) + z, mfg, 12).rotation.z = Math.PI / 2); B(1.4, 1.6, 1.4, blue, 3, 1, sz(3), mfg);
+    // 4 curing
+    [[-1.8, .9], [0, .9], [1.8, .9], [-.9, 2.4], [.9, 2.4]].forEach(a => { const p = pipeA('z', .9, 5, .25, conc); p.position.set(a[0], a[1], sz(4)); mfg.add(p) });
+    const steam = pts(60, () => [rnd(-3, 3), rnd(0, 5), sz(4) + rnd(-2.5, 2.5)], .7, 0xdfeaf5, .35);
+    // 5 inspection
+    const ip = pipeA('z', 1.8, 5, .45, conc); ip.position.set(0, 1.9, sz(5)); mfg.add(ip); const scan = mk(new THREE.TorusGeometry(2.2, .07, 8, 48), gold, 0, 1.9, sz(5), mfg);
+    for (let i = 0; i < 6; i++)worker(mfg, i % 2 ? 0x075DA8 : 0xF5C52E, 4.3 + (i % 2) * 1.2, sz(i) + (i % 3) - 1, 2.2, i * 1.3);
+    A.push((T, dt) => { mix.rotation.y += dt * 1.4; cgw.rotation.z += dt * .8; sp.rotation.z += dt * 4; scan.position.z = sz(5) + Math.sin(T * 1.1) * 2.4; wl.position.z = sz(2); wl.intensity = 3 + Math.random() * 3; drift(steam, .8, 0, 5, dt) });
+
+    /* ---------- HIGHWAY (signature) ---------- */
+    const roadM = [], rm = (c, o = {}) => { const m = mat(c, Object.assign({ roughness: 1, transparent: true }, o)); roadM.push(m); return m }, HZ = -200;
+    B(14, .3, 56, rm(0x20262c), 0, -.15, HZ, sc); B(.2, .05, 56, rm(0xF5C52E), 0, .02, HZ, sc);
+    for (let z = -226; z < -174; z += 5) [-3.5, 3.5].forEach(x => B(.18, .05, 2.4, rm(0xffffff), x, .02, z, sc));
+    [-1, 1].forEach(s => B(26, .3, 56, rm(0x4a5a48), s * 20, -.15, HZ, sc));
+    const soil = [0x5c4a3a, 0x8a6a45, 0x4d3f36, 0x56616b]; let ty = -.3; soil.forEach(c => { B(76, 3.4, 56, mat(c, { transparent: true, opacity: .3, depthWrite: false, roughness: 1 }), 0, ty - 1.7, HZ, sc); ty -= 3.4 });
+    const pm = conc.clone(); pm.transparent = true; pm.opacity = .86;
+    [-196, -204].forEach(z => { for (let i = 0; i < 14; i++) { const p = pipeA('x', 2.4, 4.2, .55, pm); p.position.set(-30.8 + i * 4.4 + 2.2, -5.6, z); sc.add(p) } });
+    [-17, 17].forEach(x => {
+      B(5, 7.6, 12, mat(0x7d8993, { transparent: true, opacity: .42, depthWrite: false }), x, -4.9, HZ, sc); Cy(1.2, 1.2, 3, conc, x, -1.5, HZ, sc, 20);
+      const w = B(4.4, 2, 11.4, mat(0x2f9cff, { transparent: true, opacity: .7, emissive: 0x0a3a6a }), x, -6.9, HZ, sc); A.push(T => w.scale.y = 1 + Math.sin(T * 2 + x) * .12)
+    });
+    const wg = new THREE.SphereGeometry(.4, 10, 8), wm = mat(0x5db8ff, { emissive: 0x2a8cff }); const wsp = [];
+    [-196, -204].forEach(z => { for (let i = 0; i < 12; i++)wsp.push(mk(wg, wm, -30 + i * 5, -7.2, z)) });
+    A.push((T, dt) => wsp.forEach(m => { m.position.x += dt * 5; if (m.position.x > 30) m.position.x = -30 }));
+    const rain = pts(450, () => [rnd(-30, 30), rnd(-.2, 16), rnd(-228, -172)], .12, 0x9fd0ff, .7);
+    const lanes = [-5.2, -1.8, 1.8, 5.2], cars = [];
+    for (let i = 0; i < 16; i++) {
+      const g = new THREE.Group(), tr = i % 5 === 0, c = [0xffffff, 0xc0392b, 0x2c3e50, 0xF5C52E, 0x7f8c8d, 0x075DA8][i % 6];
+      if (tr) { B(2.4, .5, 8, dark, 0, .7, 0, g); B(2.4, 2.2, 2, mat(c), 0, 1.9, 3, g); B(2.5, 2.6, 5.6, mat(0xdfe5ea), 0, 2.1, -1.2, g) }
+      else { B(2, .7, 4.2, mat(c), 0, .7, 0, g); B(1.7, .6, 2.2, glass, 0, 1.3, -.2, g); B(.5, .2, .1, mat(0xffffee, { emissive: 0xffffaa }), .6, .7, 2.1, g); B(.5, .2, .1, mat(0xffffee, { emissive: 0xffffaa }), -.6, .7, 2.1, g); B(1.8, .2, .1, mat(0xff2020, { emissive: 0xff0000 }), 0, .7, -2.1, g) }
+      const l = lanes[i % 4], d = l < 0 ? 1 : -1; g.position.set(l, 0, rnd(-228, -172)); g.rotation.y = d > 0 ? 0 : Math.PI; sc.add(g); cars.push({ g, d, v: tr ? 8 : rnd(12, 18) })
+    }
+    A.push((T, dt) => { cars.forEach(c => { c.g.position.z += c.d * c.v * dt; if (c.g.position.z > -172) c.g.position.z = -228; if (c.g.position.z < -228) c.g.position.z = -172 }); drift(rain, -14, -.2, 16, dt) });
+
+    /* ---------- INFRASTRUCTURE CLUSTERS ---------- */
+    plane(240, 170, mat(0x16283a, { roughness: 1 }), 0, 0, -322);
+    const tw = winTex(), twM = mat(0xffffff, { map: tw, emissive: 0xffffff, emissiveMap: tw, emissiveIntensity: .5 });
+    function stackP(g, x, z) { [[0, .9], [2, .9], [1, 2.4]].forEach(a => { const p = pipeA('x', .9, 3, .25, conc); p.position.set(x + a[0] * 1.1, a[1], z); g.add(p) }) }
+    function dashes(g, len, w) { for (let z = -len / 2; z < len / 2; z += 4)B(.2, .03, 2, mat(0xffffff), 0, .12, z, g); B(w, .1, len, asph, 0, .06, 0, g) }
+    function build(i, g) {
+      stackP(g, 6, 6);
+      if (i < 2) { dashes(g, 26, 7); if (i === 0) { B(14, .6, 3, conc, 0, 4, 0, g);[-5, 5].forEach(x => B(1, 4, 1.4, conc, x, 2, 0, g)) } else { for (let k = -2; k < 3; k++) { Cy(.1, .1, 5, steel, 3.8, 2.5, k * 5, g, 6); mk(new THREE.SphereGeometry(.3, 8, 6), mat(0xffffcc, { emissive: 0xffee99 }), 3.8, 5.1, k * 5, g) } B(5, 2, .2, mat(0x0b6b3a), -5, 4, 0, g); } }
+      if (i === 2) {
+        dashes(g, 26, 8); B(10, 3, 5, mat(0xb8c4cf), -9, 1.5, -3, g); B(10, 1.2, .1, glass, -9, 1.8, -.45, g); Cy(.8, .8, 8, conc, -9, 5, -3, g); B(2.4, 1.4, 2.4, glass, -9, 9.4, -3, g);
+        const pl = new THREE.Group(); Cy(.5, .4, 6, mat(0xffffff), 0, 0, 0, pl, 10).rotation.x = Math.PI / 2; B(8, .15, 1.6, mat(0xffffff), 0, 0, .3, pl); B(2.6, .15, 1, mat(0xffffff), 0, 0, -2.5, pl); B(.15, 1.2, 1, mat(0xF5C52E), 0, .7, -2.7, pl); pl.position.set(0, .9, 0); g.add(pl); A.push((T) => pl.position.z = ((T * 4) % 30) - 15)
+      }
+      if (i === 3) {
+        B(18, .2, 18, mat(0x0b4f86, { emissive: 0x052a4a }), 0, .05, 0, g); for (let k = 0; k < 8; k++)B(4.2, 2.4, 2, mat([0xc0392b, 0x075DA8, 0xF5C52E, 0x2c8a5a][k % 4]), -4 + (k % 2) * 4.4, 1.3 + Math.floor(k / 4) * 2.4, -6 + (k % 4) * 1.8, g);
+        [-3, 3].forEach(x => B(.5, 9, .5, gx, x, 4.5, 4, g)); const bm = B(.6, .6, 8, gx, 0, 9, 4, g); const hk2 = B(.8, 1.2, .8, dark, 0, 6, 4, g); A.push(T => { hk2.position.x = Math.sin(T * .5) * 2.5 })
+      }
+      if (i === 4) for (let k = 0; k < 3; k++) { B(7, 5, 16, mat(0x5a6b7c), -4, 2.5, -8 + k * 8, g); for (let d = 0; d < 3; d++)B(1.4, 2, .1, mat(0xF5C52E), -7.5, 1, -12 + k * 8 + d * 1.8, g) }
+      if (i === 5) for (let k = 0; k < 5; k++)B(3, 6 + k * 2.5, 3, twM, -6 + (k % 3) * 3.6, (6 + k * 2.5) / 2, -4 + Math.floor(k / 3) * 6, g);
+      if (i === 6) { for (let k = 0; k < 3; k++) { B(6, 4, 9, mat(0x4b5d70), -3, 2, -9 + k * 9, g); B(6, .8, 2, mat(0x2a3a4a), -3, 4.4, -12 + k * 9, g) } Cy(.6, .8, 10, mat(0x4a5d70), 5, 5, -6, g) }
+      if (i === 7) { const t = B(.7, 16, .7, gx, -2, 8, 0, g), jib = new THREE.Group(); jib.position.set(-2, 16, 0); g.add(jib); B(14, .5, .6, gx, 3, 0, 0, jib); B(2, 1.2, 1.2, dark, -3, -.2, 0, jib); A.push(T => jib.rotation.y = Math.sin(T * .35) * 1.3); B(10, .2, 10, mat(0x2a1f18), -2, .05, 0, g); }
+    }
+    for (let i = 0; i < 8; i++) { const g = new THREE.Group(); g.position.set(i % 2 ? 15 : -15, 0, -265 - i * 9.5); sc.add(g); build(i, g) }
+
+    /* ---------- END PIPE + dust ---------- */
+    const endP = pipeA('z', 3.4, 14, .55, conc); endP.position.set(0, 3.4, -368); sc.add(endP);
+    mk(new THREE.TorusGeometry(3.4, .1, 8, 60), gold, 0, 3.4, -361, sc);
+    const dust = pts(380, () => [rnd(-30, 30), rnd(0, 16), rnd(-380, 20)], .09, 0xffffff, .45);
+
+    /* ---------- camera path ---------- */
+    const K = [[0, 0, 3.5, 14, 0, 3, -12], [.08, 0, 3.2, 1, 0, 3.2, -12], [.11, 0, 3.2, -4, 0, 3.2, -30], [.16, 0, 3.2, -22, 0, 3.2, -42], [.19, 0, 4, -36, 0, 1.6, -52], [.31, 0, 3.6, -42, 0, 1.6, -52], [.33, 8, 4, -66, 0, 1.5, -80], [.5, 8, 4, -136, 0, 1.5, -146], [.53, 0, 12, -166, 0, 0, -200], [.57, 0, 6, -167, 0, 0, -200], [.63, 0, -1, -168, 0, -4, -200], [.68, 0, -5, -164, 0, -5, -200], [.71, 12, -4, -190, 0, -5, -224], [.735, 0, 9, -248, 0, 2, -270], [.8, 0, 9, -322, 0, 2, -342], [.88, 0, 11, -335, 0, 1, -352], [.94, 0, 6, -345, 0, 3, -365], [1, 0, 3.2, -352, 0, 3.2, -368]];
+    const ct = new THREE.Vector3(), cl2 = new THREE.Vector3(), look = new THREE.Vector3(0, 3, -12), mouse = { x: 0, y: 0 };
+    function camAt(p) {
+      let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const a = K[i], b = K[i + 1]; let t = cl((p - a[0]) / (b[0] - a[0])); t = t * .5 + t * t * (3 - 2 * t) * .5;
+      ct.set(a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t); cl2.set(a[4] + (b[4] - a[4]) * t, a[5] + (b[5] - a[5]) * t, a[6] + (b[6] - a[6]) * t)
+    }
+    addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5 });
+    function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 1 ? 72 : 55; cam.updateProjectionMatrix() }
+    addEventListener('resize', resize); resize();
+
+    /* ---------- UI wiring ---------- */
+    $$('[data-p]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: +a.dataset.p * (document.documentElement.scrollHeight - innerHeight), behavior: RM ? 'auto' : 'smooth' }) }));
+    $$('.card').forEach(c => { const i = +c.dataset.i;['pointerenter', 'focus'].forEach(ev => c.addEventListener(ev, () => S.hot = i)); c.addEventListener('pointerleave', () => S.hot = -1); c.addEventListener('blur', () => S.hot = -1); c.addEventListener('click', () => S.hot = i) });
+    $('#cta').addEventListener('click', e => { e.preventDefault(); $('#cmsg').style.display = 'block' });
+    const panels = $$('.panel'), mf = $$('#mf li'), pj = $$('#pj li'), rg = $$('.rg'), cap = ['Expressway surface', 'Below the carriageway', 'Reinforced concrete drainage', 'Chambers and stormwater flow'];
+    const smooth = t => t * t * (3 - 2 * t);
+    function ui(p) {
+      panels.forEach(el => {
+        const a = +el.dataset.a, b = +el.dataset.b, o = smooth(cl((p - a) / .012)) * smooth(cl((b - p) / .012));
+        el.style.opacity = o; el.style.visibility = o < .01 ? 'hidden' : 'visible'; el.style.transform = `translateY(${(1 - o) * 24}px)`; el.classList.toggle('on', o > .5)
+      });
+      const mi = cl(Math.floor((p - .335) / .17 * 6), 0, 5); mf.forEach((l, i) => l.classList.toggle('on', i === mi));
+      const pi = cl(Math.floor((p - .72) / .085 * 8), 0, 7); pj.forEach((l, i) => l.classList.toggle('on', i === pi));
+      $('#hc').textContent = cap[cl(Math.floor((p - .535) / .17 * 4), 0, 3)];
+      const mp = (p - .82) / .05; rg.forEach((r, i) => r.classList.toggle('lit', mp > i * .25 + .05));
+      $('#fill').style.height = p * 100 + '%'; $('#hint').style.opacity = p < .02 ? 1 : 0;
+      const v = $('#hv'); if (v.style.display === 'block') v.style.opacity = .45 * cl(1 - p / .08)
+    }
+
+    /* ---------- loop ---------- */
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(.05, (now - last) / 1000) * (RM ? .25 : 1); last = now; const T = now / 1000 * (RM ? .25 : 1), p = S.p;
+      camAt(p); ct.x += mouse.x * (p < .1 ? 1.4 : .4); ct.y -= mouse.y * (p < .1 ? .8 : .2);
+      const k = 1 - Math.exp(-(RM ? 20 : 5) * dt / (RM ? .25 : 1) || 0); cam.position.lerp(ct, k); look.lerp(cl2, k); cam.lookAt(look);
+      hero.rotation.z += dt * .25;
+      prod.forEach((d, i) => { const hot = S.hot === i; d.s.rotation.y += dt * (hot ? 3 : .5); d.sc += ((hot ? 1.2 : 1) - d.sc) * .1; d.g.scale.setScalar(d.sc) });
+      endP.rotation.z += dt * .2;
+      const f = cl((p - .55) / .08); roadM.forEach(m => m.opacity = 1 - f * .88);
+      drift(smoke, 2.5, 16, 34, dt); const da = dust.geometry.attributes.position.array; for (let i = 0; i < da.length; i += 3) { da[i] += Math.sin(T + i) * .002 } dust.geometry.attributes.position.needsUpdate = true;
+      A.forEach(fn => fn(T, dt)); ui(p); R.render(sc, cam); requestAnimationFrame(loop)
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+
+</html>

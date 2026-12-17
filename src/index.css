@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --navy: #102B46;
+    --royal: #1769AA;
+    --orange: #F07828;
+    --gold: #E8B64B;
+    --concrete: #AEB8C2;
+    --offwhite: #F7F8FA;
+    --charcoal: #171C22;
+}
+
+html {
+    background-color: var(--navy);
+    scroll-behavior: auto;
+    /* Handled by Lenis */
+}
+
+body {
+    font-family: 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: var(--navy);
+    color: #ffffff;
+    overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+    font-family: 'Sora', 'Space Grotesk', sans-serif;
+}
+
+/* Glassmorphism utilities */
+.glass-navy {
+    background: rgba(16, 43, 70, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.glass-charcoal {
+    background: rgba(23, 28, 34, 0.76);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.glass-light {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(16, 43, 70, 0.1);
+}
+
+/* Animated marquee */
+@keyframes marquee-scroll {
+    0% {
+        transform: translateX(0%);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 34s linear infinite;
+}
+
+.animate-marquee:hover {
+    animation-play-state: paused;
+}
+
+/* Image mask reveal */
+.reveal-mask {
+    clip-path: inset(0 0 0 0);
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Custom cursor */
+@media (pointer: fine) {
+
+    .has-custom-cursor,
+    .has-custom-cursor a,
+    .has-custom-cursor button {
+        cursor: none !important;
+    }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1e31;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #1769AA, #F07828);
+    border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-marquee {
+        animation: none;
+    }
+}
