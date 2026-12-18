@@ -1,84 +1,17 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { createPortal, useFrame } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
-import { SkeletonUtils } from 'three-stdlib';
+import { useFrame } from '@react-three/fiber';
 import { getSafetyGearMaterials } from '../materials';
-import { assetUrl } from '../../utils/assetUrl';
-
-useGLTF.preload(assetUrl('assets/models/engineer_rigged.glb'));
 
 /**
- * Safety Hard Hat rendered inside the rigged character's head bone via R3F createPortal
- */
-function SafetyHelmet({ color = 'yellow' }) {
-    const mats = useMemo(() => getSafetyGearMaterials(), []);
-    const shellMat = color === 'white' ? mats.whiteHelmet : mats.yellowHelmet;
-
-    return (
-        <group position={[0, 0.085, 0.015]}>
-            {/* Main dome */}
-            <mesh material={shellMat} castShadow position={[0, 0.02, 0]}>
-                <sphereGeometry args={[0.125, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
-            </mesh>
-            {/* Top structural crest ridge */}
-            <mesh material={shellMat} castShadow position={[0, 0.125, 0]}>
-                <boxGeometry args={[0.032, 0.025, 0.19]} />
-            </mesh>
-            {/* Front safety brim */}
-            <mesh material={shellMat} castShadow position={[0, 0.015, 0.085]} rotation={[0.16, 0, 0]}>
-                <cylinderGeometry args={[0.128, 0.135, 0.012, 20, 1, false, -Math.PI * 0.42, Math.PI * 0.84]} />
-            </mesh>
-            {/* Rear neck rim */}
-            <mesh material={shellMat} castShadow position={[0, 0.008, 0]}>
-                <torusGeometry args={[0.124, 0.01, 8, 24]} />
-            </mesh>
-        </group>
-    );
-}
-
-/**
- * High-visibility reflective safety vest rendered inside the rigged character's torso bone via R3F createPortal
- */
-function SafetyVest({ vestColor = '#F07828' }) {
-    const mats = useMemo(() => getSafetyGearMaterials(), []);
-    const vestMat = useMemo(
-        () =>
-            new THREE.MeshStandardMaterial({
-                color: vestColor,
-                roughness: 0.62,
-                metalness: 0.06,
-                emissive: vestColor,
-                emissiveIntensity: 0.14,
-            }),
-        [vestColor]
-    );
-
-    return (
-        <group position={[0, 0.02, 0]}>
-            {/* Main vest shell */}
-            <mesh material={vestMat} castShadow>
-                <cylinderGeometry args={[0.165, 0.158, 0.34, 16, 1, false]} />
-            </mesh>
-            {/* Reflective silver bands */}
-            <mesh material={mats.reflectiveStrip} position={[0, 0.055, 0]}>
-                <cylinderGeometry args={[0.169, 0.169, 0.036, 16, 1, true]} />
-            </mesh>
-            <mesh material={mats.reflectiveStrip} position={[0, -0.065, 0]}>
-                <cylinderGeometry args={[0.163, 0.163, 0.036, 16, 1, true]} />
-            </mesh>
-        </group>
-    );
-}
-
-/**
- * Realistic rigged 3D industrial worker / engineer built from CesiumMan GLB skeleton,
- * equipped with safety hard hat, reflective PPE vest, and natural skeletal animations.
+ * Articulated industrial engineer / plant operator with safety helmet,
+ * high-visibility vest with reflective strips, workwear, and clipboard.
+ * Built procedurally so workers always render reliably without external GLB 404s.
  */
 export function RealisticWorker({
     position = [0, 0, 0],
     rotationY = 0,
-    scale = 1.05,
+    scale = 1.0,
     mode = 'inspect', // 'walk' | 'inspect' | 'guide'
     patrolAxis = 'z',
     patrolDistance = 4,
@@ -86,136 +19,179 @@ export function RealisticWorker({
     phase = 0,
     helmetColor = 'yellow', // 'yellow' | 'white'
     vestColor = '#F07828',
-    coatTint = '#1b3b5c',
+    coatTint = '#1d4368',
 }) {
     const groupRef = useRef();
-    const { scene, animations } = useGLTF(assetUrl('assets/models/engineer_rigged.glb'));
+    const bodyRef = useRef();
+    const leftLegRef = useRef();
+    const rightLegRef = useRef();
+    const leftArmRef = useRef();
+    const rightArmRef = useRef();
+    const headRef = useRef();
 
-    const { clonedScene, headBone, torsoBone, rightArmBone, leftArmBone } = useMemo(() => {
-        const clone = SkeletonUtils.clone(scene);
-        let head = null;
-        let torso = null;
-        let rightArm = null;
-        let leftArm = null;
+    const mats = useMemo(() => getSafetyGearMaterials(), []);
+    const shellMat = helmetColor === 'white' ? mats.whiteHelmet : mats.yellowHelmet;
 
-        clone.traverse((obj) => {
-            if (obj.isMesh) {
-                obj.castShadow = true;
-                obj.receiveShadow = true;
-                if (obj.material) {
-                    const mat = obj.material.clone();
-                    mat.roughness = 0.75;
-                    mat.metalness = 0.05;
-                    if (coatTint) {
-                        mat.color.lerp(new THREE.Color(coatTint), 0.22);
-                    }
-                    obj.material = mat;
-                }
-            }
-            if (obj.isBone || obj.type === 'Bone') {
-                if (obj.name.includes('neck_joint_2')) head = obj;
-                if (obj.name.includes('torso_joint_3')) torso = obj;
-                if (obj.name === 'Skeleton_arm_joint_R') rightArm = obj;
-                if (obj.name === 'Skeleton_arm_joint_L__4_') leftArm = obj;
-            }
-        });
+    const customMats = useMemo(
+        () => ({
+            shirt: new THREE.MeshStandardMaterial({ color: coatTint, roughness: 0.78, metalness: 0.04 }),
+            trousers: new THREE.MeshStandardMaterial({ color: '#2b3948', roughness: 0.85, metalness: 0.03 }),
+            skin: new THREE.MeshStandardMaterial({ color: '#c68e68', roughness: 0.72, metalness: 0.02 }),
+            boots: new THREE.MeshStandardMaterial({ color: '#262b30', roughness: 0.88, metalness: 0.08 }),
+            vest: new THREE.MeshStandardMaterial({
+                color: vestColor,
+                roughness: 0.56,
+                metalness: 0.04,
+                emissive: vestColor,
+                emissiveIntensity: 0.1,
+            }),
+            clipboard: new THREE.MeshStandardMaterial({ color: '#d9dfe5', roughness: 0.5 }),
+        }),
+        [coatTint, vestColor]
+    );
 
-        return {
-            clonedScene: clone,
-            headBone: head,
-            torsoBone: torso,
-            rightArmBone: rightArm,
-            leftArmBone: leftArm,
-        };
-    }, [scene, coatTint]);
-
-    const mixer = useMemo(() => new THREE.AnimationMixer(clonedScene), [clonedScene]);
-
-    useEffect(() => {
-        if (!animations || animations.length === 0) return;
-        const action = mixer.clipAction(animations[0]);
-        action.play();
-        if (mode === 'walk') {
-            action.time = phase;
-            action.paused = false;
-        } else {
-            action.time = 0.35;
-            action.paused = true;
-            mixer.update(0);
-        }
-        return () => {
-            action.stop();
-            mixer.stopAllAction();
-        };
-    }, [animations, mixer, mode, phase]);
-
-    useEffect(() => {
-        return () => {
-            mixer.uncacheRoot(clonedScene);
-        };
-    }, [mixer, clonedScene]);
-
-    const origin = useMemo(() => new THREE.Vector3(...position), [position]);
-
-    useFrame((state, delta) => {
+    useFrame((state) => {
+        if (!groupRef.current) return;
         const t = state.clock.elapsedTime + phase;
-        const dt = Math.min(delta, 0.05);
 
         if (mode === 'walk') {
-            mixer.update(dt * speed * 1.15);
-            if (groupRef.current) {
-                const cycle = Math.sin(t * speed * 0.45);
-                const dir = Math.cos(t * speed * 0.45) >= 0 ? 1 : -1;
-                if (patrolAxis === 'x') {
-                    groupRef.current.position.x = origin.x + cycle * patrolDistance;
-                    groupRef.current.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-                } else {
-                    groupRef.current.position.z = origin.z + cycle * patrolDistance;
-                    groupRef.current.rotation.y = dir > 0 ? 0 : Math.PI;
-                }
+            const cycle = t * speed * 1.1;
+            const offset = Math.sin(cycle) * patrolDistance;
+            const dir = Math.cos(cycle) >= 0 ? 1 : -1;
+
+            if (patrolAxis === 'z') {
+                groupRef.current.position.z = position[2] + offset;
+                groupRef.current.rotation.y = dir > 0 ? 0 : Math.PI;
+            } else {
+                groupRef.current.position.x = position[0] + offset;
+                groupRef.current.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
             }
-        } else if (mode === 'inspect') {
-            if (headBone) {
-                headBone.rotation.y = Math.sin(t * 0.85) * 0.25;
-                headBone.rotation.x = -0.08 + Math.sin(t * 0.55) * 0.08;
-            }
-            if (torsoBone) {
-                torsoBone.rotation.x = 0.06 + Math.sin(t * 1.1) * 0.025;
-            }
-            if (rightArmBone) {
-                rightArmBone.rotation.z = -0.35 + Math.sin(t * 1.3) * 0.14;
-                rightArmBone.rotation.x = 0.45 + Math.cos(t * 1.1) * 0.08;
-            }
-            if (leftArmBone) {
-                leftArmBone.rotation.x = 0.55;
-                leftArmBone.rotation.z = 0.22;
-            }
+
+            const stride = Math.sin(t * 4.6) * 0.45;
+            if (leftLegRef.current) leftLegRef.current.rotation.x = stride;
+            if (rightLegRef.current) rightLegRef.current.rotation.x = -stride;
+            if (leftArmRef.current) leftArmRef.current.rotation.x = -stride * 0.65;
+            if (rightArmRef.current) rightArmRef.current.rotation.x = stride * 0.65;
+            if (bodyRef.current) bodyRef.current.position.y = Math.abs(Math.sin(t * 4.6)) * 0.025;
         } else if (mode === 'guide') {
-            if (headBone) {
-                headBone.rotation.y = Math.sin(t * 0.7) * 0.22;
-                headBone.rotation.x = -0.18 + Math.sin(t * 0.9) * 0.08;
+            groupRef.current.rotation.y = rotationY + Math.sin(t * 0.7) * 0.15;
+            if (rightArmRef.current) {
+                rightArmRef.current.rotation.x = -1.15 + Math.sin(t * 2.2) * 0.35;
+                rightArmRef.current.rotation.z = -0.25;
             }
-            if (rightArmBone) {
-                rightArmBone.rotation.z = -1.1 + Math.sin(t * 2.4) * 0.35;
-                rightArmBone.rotation.x = 0.35;
+            if (leftArmRef.current) {
+                leftArmRef.current.rotation.x = -0.35 + Math.cos(t * 1.4) * 0.15;
             }
-            if (leftArmBone) {
-                leftArmBone.rotation.z = 0.85 + Math.cos(t * 1.8) * 0.2;
+            if (headRef.current) {
+                headRef.current.rotation.y = Math.sin(t * 1.1) * 0.22;
+            }
+        } else {
+            // 'inspect': holding clipboard and checking pipe measurements
+            groupRef.current.rotation.y = rotationY + Math.sin(t * 0.5) * 0.08;
+            if (leftArmRef.current) {
+                leftArmRef.current.rotation.x = -0.75;
+                leftArmRef.current.rotation.z = 0.2;
+            }
+            if (rightArmRef.current) {
+                rightArmRef.current.rotation.x = -0.65 + Math.sin(t * 1.8) * 0.14;
+                rightArmRef.current.rotation.z = -0.2;
+            }
+            if (headRef.current) {
+                headRef.current.rotation.x = 0.12 + Math.sin(t * 1.1) * 0.06;
+                headRef.current.rotation.y = Math.sin(t * 0.8) * 0.2;
             }
         }
     });
 
     return (
         <group ref={groupRef} position={position} rotation={[0, rotationY, 0]} scale={scale}>
-            <primitive object={clonedScene} />
-            {headBone && createPortal(<SafetyHelmet color={helmetColor} />, headBone)}
-            {torsoBone && createPortal(<SafetyVest vestColor={vestColor} />, torsoBone)}
-            {mode === 'inspect' && (
-                <mesh position={[-0.24, 1.12, 0.32]} rotation={[-0.4, 0.2, 0]} castShadow>
-                    <boxGeometry args={[0.22, 0.02, 0.28]} />
-                    <meshStandardMaterial color="#e6ecf2" roughness={0.6} />
-                </mesh>
-            )}
+            <group ref={bodyRef}>
+                {/* Left Leg */}
+                <group ref={leftLegRef} position={[-0.1, 0.84, 0]}>
+                    <mesh position={[0, -0.4, 0]} material={customMats.trousers} castShadow>
+                        <capsuleGeometry args={[0.085, 0.62, 6, 12]} />
+                    </mesh>
+                    <mesh position={[0, -0.78, 0.04]} material={customMats.boots} castShadow>
+                        <boxGeometry args={[0.13, 0.1, 0.24]} />
+                    </mesh>
+                </group>
+
+                {/* Right Leg */}
+                <group ref={rightLegRef} position={[0.1, 0.84, 0]}>
+                    <mesh position={[0, -0.4, 0]} material={customMats.trousers} castShadow>
+                        <capsuleGeometry args={[0.085, 0.62, 6, 12]} />
+                    </mesh>
+                    <mesh position={[0, -0.78, 0.04]} material={customMats.boots} castShadow>
+                        <boxGeometry args={[0.13, 0.1, 0.24]} />
+                    </mesh>
+                </group>
+
+                {/* Torso + High-Visibility PPE Vest */}
+                <group position={[0, 1.15, 0]}>
+                    <mesh material={customMats.shirt} castShadow>
+                        <capsuleGeometry args={[0.18, 0.34, 8, 16]} />
+                    </mesh>
+                    <mesh position={[0, -0.01, 0]} material={customMats.vest} castShadow>
+                        <cylinderGeometry args={[0.185, 0.175, 0.42, 18]} />
+                    </mesh>
+                    {/* Reflective safety strips */}
+                    <mesh position={[0, 0.08, 0]} material={mats.reflectiveStrip}>
+                        <cylinderGeometry args={[0.189, 0.189, 0.036, 18, 1, true]} />
+                    </mesh>
+                    <mesh position={[0, -0.08, 0]} material={mats.reflectiveStrip}>
+                        <cylinderGeometry args={[0.183, 0.183, 0.036, 18, 1, true]} />
+                    </mesh>
+                </group>
+
+                {/* Left Arm (+ clipboard when inspecting) */}
+                <group ref={leftArmRef} position={[-0.25, 1.36, 0]}>
+                    <mesh position={[0, -0.24, 0]} material={customMats.shirt} castShadow>
+                        <capsuleGeometry args={[0.06, 0.38, 6, 10]} />
+                    </mesh>
+                    <mesh position={[0, -0.49, 0]} material={customMats.skin}>
+                        <sphereGeometry args={[0.055, 10, 10]} />
+                    </mesh>
+                    {mode === 'inspect' && (
+                        <mesh position={[0.12, -0.48, 0.12]} rotation={[0.4, 0, 0]} material={customMats.clipboard} castShadow>
+                            <boxGeometry args={[0.24, 0.02, 0.32]} />
+                        </mesh>
+                    )}
+                </group>
+
+                {/* Right Arm */}
+                <group ref={rightArmRef} position={[0.25, 1.36, 0]}>
+                    <mesh position={[0, -0.24, 0]} material={customMats.shirt} castShadow>
+                        <capsuleGeometry args={[0.06, 0.38, 6, 10]} />
+                    </mesh>
+                    <mesh position={[0, -0.49, 0]} material={customMats.skin}>
+                        <sphereGeometry args={[0.055, 10, 10]} />
+                    </mesh>
+                </group>
+
+                {/* Head + Safety Hard Hat */}
+                <group ref={headRef} position={[0, 1.56, 0]}>
+                    {/* Neck */}
+                    <mesh position={[0, -0.05, 0]} material={customMats.skin}>
+                        <cylinderGeometry args={[0.065, 0.075, 0.1, 10]} />
+                    </mesh>
+                    {/* Head */}
+                    <mesh position={[0, 0.08, 0]} material={customMats.skin} castShadow>
+                        <sphereGeometry args={[0.12, 16, 14]} />
+                    </mesh>
+                    {/* Safety Helmet */}
+                    <group position={[0, 0.12, 0.01]}>
+                        <mesh material={shellMat} castShadow>
+                            <sphereGeometry args={[0.135, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+                        </mesh>
+                        <mesh position={[0, 0.11, 0]} material={shellMat} castShadow>
+                            <boxGeometry args={[0.032, 0.024, 0.2]} />
+                        </mesh>
+                        <mesh position={[0, 0.005, 0.095]} rotation={[0.15, 0, 0]} material={shellMat} castShadow>
+                            <cylinderGeometry args={[0.138, 0.146, 0.012, 18, 1, false, -Math.PI * 0.42, Math.PI * 0.84]} />
+                        </mesh>
+                    </group>
+                </group>
+            </group>
         </group>
     );
 }

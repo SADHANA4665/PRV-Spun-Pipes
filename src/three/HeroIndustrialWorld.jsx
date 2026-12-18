@@ -1,9 +1,10 @@
-import React, { Suspense, useMemo, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, ContactShadows, Sky } from '@react-three/drei';
+import { ContactShadows, Sky } from '@react-three/drei';
 import { DetailedRCCPipe } from './components/ProductModels3D';
 import { RealisticWorker } from './components/RealisticWorkers';
+import { ProceduralEnvironment } from './components/ProceduralEnvironment';
 import {
     FlatbedPipeTruck,
     HydraulicExcavator,
@@ -11,47 +12,69 @@ import {
 } from './components/IndustrialVehicles';
 import {
     getAsphaltMaterial,
-    getConcreteMaterial,
-    getCorrugatedShedMaterial,
     getFactoryFloorMaterial,
+    getCorrugatedShedMaterial,
     getSafetyGearMaterials,
     getSteelPlateMaterial,
+    getTimberMaterial,
 } from './materials';
-import { assetUrl } from '../utils/assetUrl';
 import { AssetErrorBoundary } from '../components/AssetErrorBoundary';
+
+function YardTree({ position = [0, 0, 0], scale = 1 }) {
+    const trunkMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6b4e37', roughness: 0.92 }), []);
+    const leafA = useMemo(() => new THREE.MeshStandardMaterial({ color: '#47763d', roughness: 0.82 }), []);
+    const leafB = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5b8c4c', roughness: 0.8 }), []);
+
+    return (
+        <group position={position} scale={scale}>
+            <mesh position={[0, 1.5, 0]} material={trunkMat} castShadow>
+                <cylinderGeometry args={[0.16, 0.24, 3.0, 10]} />
+            </mesh>
+            <mesh position={[0, 3.65, 0]} material={leafA} castShadow>
+                <sphereGeometry args={[1.45, 16, 12]} />
+            </mesh>
+            <mesh position={[0.8, 3.25, 0.45]} material={leafB} castShadow>
+                <sphereGeometry args={[1.05, 14, 10]} />
+            </mesh>
+            <mesh position={[-0.75, 3.2, -0.4]} material={leafB} castShadow>
+                <sphereGeometry args={[1.08, 14, 10]} />
+            </mesh>
+        </group>
+    );
+}
 
 /**
  * Overhead double-girder industrial gantry crane travelling on steel rails & hoisting an RCC pipe
  */
-function GantryCraneAssembly({ position = [11, 0, -14] }) {
+function GantryCraneAssembly({ position = [12, 0, -13], reducedMotion }) {
     const bridgeRef = useRef();
     const trolleyRef = useRef();
     const hoistRef = useRef();
     const mats = useMemo(() => getSafetyGearMaterials(), []);
-    const steelMat = useMemo(() => getSteelPlateMaterial([2, 2], '#3f4b56'), []);
+    const steelMat = useMemo(() => getSteelPlateMaterial([2, 2], '#6d7b88'), []);
 
     useFrame((state) => {
+        if (reducedMotion) return;
         const t = state.clock.elapsedTime;
         if (bridgeRef.current) {
-            bridgeRef.current.position.z = Math.sin(t * 0.22) * 5.5;
+            bridgeRef.current.position.z = Math.sin(t * 0.22) * 5.2;
         }
         if (trolleyRef.current) {
-            trolleyRef.current.position.x = Math.cos(t * 0.35) * 3.6;
+            trolleyRef.current.position.x = Math.cos(t * 0.35) * 3.4;
         }
         if (hoistRef.current) {
-            hoistRef.current.position.y = 3.8 + Math.sin(t * 0.55) * 0.65;
+            hoistRef.current.position.y = 3.8 + Math.sin(t * 0.55) * 0.55;
         }
     });
 
     return (
         <group position={position}>
-            {/* Elevated steel runway rails */}
             {[-7.5, 7.5].map((x) => (
                 <group key={x}>
                     <mesh position={[x, 8.6, 0]} material={steelMat} castShadow>
-                        <boxGeometry args={[0.45, 0.55, 34]} />
+                        <boxGeometry args={[0.45, 0.55, 32]} />
                     </mesh>
-                    {[-14, -7, 0, 7, 14].map((z) => (
+                    {[-13, -6.5, 0, 6.5, 13].map((z) => (
                         <mesh key={z} position={[x, 4.3, z]} material={steelMat} castShadow>
                             <boxGeometry args={[0.48, 8.6, 0.48]} />
                         </mesh>
@@ -59,25 +82,21 @@ function GantryCraneAssembly({ position = [11, 0, -14] }) {
                 </group>
             ))}
 
-            {/* Moving gantry bridge */}
             <group ref={bridgeRef}>
                 {[-0.65, 0.65].map((z) => (
                     <mesh key={z} position={[0, 9.25, z]} material={mats.gantryYellow} castShadow>
                         <boxGeometry args={[16.2, 0.72, 0.48]} />
                     </mesh>
                 ))}
-                {/* Operator walkway & safety rail */}
                 <mesh position={[0, 9.65, 0]} material={steelMat}>
                     <boxGeometry args={[15.4, 0.08, 1.8]} />
                 </mesh>
 
-                {/* Traversing hoist trolley */}
                 <group ref={trolleyRef} position={[0, 9.0, 0]}>
                     <mesh material={mats.navyPaint} castShadow>
                         <boxGeometry args={[1.9, 0.85, 1.75]} />
                     </mesh>
 
-                    {/* Hoist cables + spreader beam + suspended RCC pipe */}
                     <group ref={hoistRef} position={[0, 3.8, 0]}>
                         {[-0.7, 0.7].map((x) => (
                             <mesh key={x} position={[x, 2.5, 0]} material={steelMat}>
@@ -87,7 +106,6 @@ function GantryCraneAssembly({ position = [11, 0, -14] }) {
                         <mesh position={[0, 0.2, 0]} material={mats.gantryYellow} castShadow>
                             <boxGeometry args={[2.2, 0.24, 0.36]} />
                         </mesh>
-                        {/* Lifting slings */}
                         {[-0.9, 0.9].map((x) => (
                             <mesh key={x} position={[x, -0.45, 0]} material={mats.orangeVest}>
                                 <cylinderGeometry args={[0.025, 0.025, 1.2, 6]} />
@@ -110,39 +128,56 @@ function GantryCraneAssembly({ position = [11, 0, -14] }) {
 }
 
 /**
- * Concrete batching plant tower, cement silos, and precast factory sheds
+ * Concrete batching plant tower, cement silos, green landscaped perimeter & factory halls
  */
 function ManufacturingFacilityArchitecture({ isMobile }) {
     const floorMat = useMemo(() => getFactoryFloorMaterial([24, 24]), []);
     const roadMat = useMemo(() => getAsphaltMaterial([2, 18]), []);
-    const shedMat = useMemo(() => getCorrugatedShedMaterial([8, 4], '#53677a'), []);
-    const roofMat = useMemo(() => getCorrugatedShedMaterial([10, 5], '#3b4c5e'), []);
-    const steelMat = useMemo(() => getSteelPlateMaterial([2, 2], '#4b5764'), []);
-    const siloMat = useMemo(() => getSteelPlateMaterial([2, 4], '#cfd7de'), []);
+    const shedMat = useMemo(() => getCorrugatedShedMaterial([8, 4], '#6b859e'), []);
+    const roofMat = useMemo(() => getCorrugatedShedMaterial([10, 5], '#d5dde5'), []);
+    const steelMat = useMemo(() => getSteelPlateMaterial([2, 2], '#748290'), []);
+    const siloMat = useMemo(() => getSteelPlateMaterial([2, 4], '#dde4eb'), []);
+    const grassMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#588248', roughness: 0.94 }), []);
     const mats = useMemo(() => getSafetyGearMaterials(), []);
     const windowGlow = useMemo(
         () =>
             new THREE.MeshStandardMaterial({
-                color: '#ffe3a3',
-                emissive: '#ffbe55',
-                emissiveIntensity: 0.9,
-                roughness: 0.3,
+                color: '#fff2cc',
+                emissive: '#ffd573',
+                emissiveIntensity: 0.75,
+                roughness: 0.25,
             }),
         []
     );
 
     return (
         <group>
-            {/* Massive factory concrete yard apron */}
+            {/* Sunlit factory concrete yard apron */}
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -16]} material={floorMat} receiveShadow>
                 <planeGeometry args={[180, 150]} />
             </mesh>
+
+            {/* Landscaped green perimeter lawns */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 28]} material={grassMat} receiveShadow>
+                <planeGeometry args={[200, 26]} />
+            </mesh>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -60]} material={grassMat} receiveShadow>
+                <planeGeometry args={[200, 34]} />
+            </mesh>
+
+            {/* Perimeter trees for natural South Indian industrial campus feel */}
+            {[-46, -32, -18, 16, 30, 44].map((x, idx) => (
+                <YardTree key={`f-${x}`} position={[x, 0, 19.5]} scale={0.95 + (idx % 2) * 0.2} />
+            ))}
+            {!isMobile &&
+                [-40, -12, 12, 38].map((x, idx) => (
+                    <YardTree key={`r-${x}`} position={[x, 0, -45]} scale={1.1 + (idx % 2) * 0.18} />
+                ))}
 
             {/* Main Asphalt Industrial Access Road */}
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 11]} material={roadMat} receiveShadow>
                 <planeGeometry args={[180, 10.5]} />
             </mesh>
-            {/* Road lane markings & edge shoulders */}
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 6.0]} material={mats.yellowHelmet}>
                 <planeGeometry args={[160, 0.2]} />
             </mesh>
@@ -150,36 +185,28 @@ function ManufacturingFacilityArchitecture({ isMobile }) {
                 <planeGeometry args={[160, 0.2]} />
             </mesh>
             {Array.from({ length: 24 }).map((_, i) => (
-                <mesh
-                    key={i}
-                    rotation={[-Math.PI / 2, 0, 0]}
-                    position={[-72 + i * 6.5, 0.035, 11]}
-                >
+                <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-72 + i * 6.5, 0.035, 11]}>
                     <planeGeometry args={[3.1, 0.22]} />
-                    <meshStandardMaterial color="#f2f5f8" roughness={0.6} />
+                    <meshStandardMaterial color="#f4f7fa" roughness={0.55} />
                 </mesh>
             ))}
 
-            {/* Main Precast Spinning Factory Hall (Left-Rear) */}
-            <group position={[-22, 0, -28]}>
+            {/* Main Precast Spinning Factory Hall */}
+            <group position={[-18, 0, -28]}>
                 <mesh position={[0, 6.5, 0]} material={shedMat} castShadow receiveShadow>
                     <boxGeometry args={[32, 13, 20]} />
                 </mesh>
-                {/* Pitched roof */}
                 <mesh position={[0, 14.5, 0]} rotation={[0, Math.PI / 4, 0]} material={roofMat} castShadow>
                     <coneGeometry args={[24, 4.5, 4]} />
                 </mesh>
-                {/* Illuminated industrial bay windows */}
                 {[-11, -5.5, 0, 5.5, 11].map((x) => (
                     <mesh key={x} position={[x, 8.8, 10.08]} material={windowGlow}>
                         <planeGeometry args={[3.8, 1.8]} />
                     </mesh>
                 ))}
-                {/* Open rolling shutter bay */}
                 <mesh position={[0, 3.2, 10.05]} material={steelMat}>
                     <boxGeometry args={[9.5, 6.4, 0.2]} />
                 </mesh>
-                {/* PRV Navy Accent Fascia Band */}
                 <mesh position={[0, 11.8, 10.08]} material={mats.navyPaint}>
                     <boxGeometry args={[32.1, 1.6, 0.16]} />
                 </mesh>
@@ -189,7 +216,7 @@ function ManufacturingFacilityArchitecture({ isMobile }) {
             </group>
 
             {/* Concrete Batching Plant & Dual Cement Silos */}
-            <group position={[-42, 0, -16]}>
+            <group position={[-39, 0, -16]}>
                 {[-2.4, 2.4].map((x) => (
                     <group key={x} position={[x, 0, 0]}>
                         <mesh position={[0, 10.5, 0]} material={siloMat} castShadow receiveShadow>
@@ -201,7 +228,6 @@ function ManufacturingFacilityArchitecture({ isMobile }) {
                         <mesh position={[0, 18.6, 0]} material={mats.royalBluePaint} castShadow>
                             <coneGeometry args={[2.0, 1.5, 24]} />
                         </mesh>
-                        {/* Silo steel support legs */}
                         {[
                             [-1.3, -1.3],
                             [1.3, -1.3],
@@ -214,7 +240,6 @@ function ManufacturingFacilityArchitecture({ isMobile }) {
                         ))}
                     </group>
                 ))}
-                {/* Batching tower frame */}
                 <mesh position={[7.5, 5.2, 0]} material={steelMat} castShadow>
                     <boxGeometry args={[6.5, 10.4, 5.5]} />
                 </mesh>
@@ -223,8 +248,8 @@ function ManufacturingFacilityArchitecture({ isMobile }) {
                 </mesh>
             </group>
 
-            {/* Secondary Curing & Finishing Hangar (Right-Rear) */}
-            <group position={[28, 0, -34]}>
+            {/* Secondary Curing & Finishing Hangar */}
+            <group position={[28, 0, -32]}>
                 <mesh position={[0, 5.0, 0]} material={shedMat} castShadow receiveShadow>
                     <boxGeometry args={[24, 10, 18]} />
                 </mesh>
@@ -236,7 +261,7 @@ function ManufacturingFacilityArchitecture({ isMobile }) {
                 </mesh>
             </group>
 
-            {/* Safety Bollards along factory pedestrian zone */}
+            {/* Safety Bollards along pedestrian walkway */}
             {!isMobile &&
                 [-18, -12, -6, 0, 6, 12, 18].map((x) => (
                     <mesh key={x} position={[x, 0.48, 5.2]} material={mats.yellowHelmet} castShadow>
@@ -248,44 +273,23 @@ function ManufacturingFacilityArchitecture({ isMobile }) {
 }
 
 /**
- * Stacked concrete pipe storage yard with timber dunnage & chamfered RCC pipes
+ * Organized concrete pipe storage yard (smooth grey RCC pipes on timber dunnage, no pipe-inside tunnel)
  */
-function StackedPipeStorageYard({ isMobile, reducedMotion }) {
-    const heroPipeRef = useRef();
-    const woodMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6b4d31', roughness: 0.92 }), []);
-    const boreConcMat = useMemo(
-        () =>
-            getConcreteMaterial({
-                repeat: [5, 3],
-                tint: '#c9d1d8',
-                roughness: 0.94,
-                side: THREE.DoubleSide,
-            }),
-        []
-    );
-    const ringMat = useMemo(() => getSteelPlateMaterial([1, 1], '#5f6b75'), []);
+function StackedPipeStorageYard({ isMobile }) {
+    const woodMat = useMemo(() => getTimberMaterial([2, 1]), []);
 
-    useFrame((state) => {
-        if (!heroPipeRef.current || reducedMotion) return;
-        heroPipeRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.35) * 0.018;
-    });
-
-    // Pyramid stack helper
     const PyramidStack = ({ position, radius = 0.72, length = 3.6, cols = 4, type = 'normal' }) => {
         const gap = radius * 2.15;
         const rows = [];
-        // Bottom tier
         for (let c = 0; c < cols; c++) {
             rows.push({ x: (c - (cols - 1) / 2) * gap, y: radius + 0.12 });
         }
-        // Second tier
         for (let c = 0; c < cols - 1; c++) {
             rows.push({ x: (c - (cols - 2) / 2) * gap, y: radius * 2.75 + 0.12 });
         }
 
         return (
             <group position={position}>
-                {/* Timber dunnage rails */}
                 {[-length * 0.32, length * 0.32].map((z) => (
                     <mesh key={z} position={[0, 0.06, z]} material={woodMat} castShadow receiveShadow>
                         <boxGeometry args={[cols * gap + 0.6, 0.12, 0.22]} />
@@ -309,63 +313,28 @@ function StackedPipeStorageYard({ isMobile, reducedMotion }) {
 
     return (
         <group>
-            {/* Signature Monumental Hero RCC Pipe positioned at x=0, z=-12 for the Pipe-Through camera flight */}
-            <group position={[0, 0, -12]}>
-                <mesh position={[0, 0.14, -4.5]} material={woodMat} receiveShadow>
-                    <boxGeometry args={[6.2, 0.28, 0.5]} />
-                </mesh>
-                <mesh position={[0, 0.14, 4.5]} material={woodMat} receiveShadow>
-                    <boxGeometry args={[6.2, 0.28, 0.5]} />
-                </mesh>
-                <group ref={heroPipeRef} position={[0, 2.7, 0]}>
-                    {/* Thick outer & inner double-sided spun concrete barrel */}
-                    <DetailedRCCPipe
-                        radius={2.65}
-                        length={16}
-                        wall={0.42}
-                        axis="z"
-                        type="spigot"
-                        cutAngle={Math.PI * 1.999}
-                        tint="#cfd6dc"
-                        repeat={[4, 3]}
-                        showMouldSeams
-                    />
-                    {/* Subtle inner bore architectural lighting & depth rings */}
-                    {[-5, -1.5, 2, 5.5].map((z) => (
-                        <mesh key={z} position={[0, 0, z]} material={ringMat}>
-                            <torusGeometry args={[2.22, 0.032, 8, 48]} />
-                        </mesh>
-                    ))}
-                    <pointLight position={[0, 0.4, 3]} intensity={14} distance={14} color="#ffd79a" />
-                    <pointLight position={[0, 0.4, -3]} intensity={14} distance={14} color="#9ed1ff" />
-                    {/* Invisible soft concrete liner fallback ensuring smooth inside bore shading */}
-                    <mesh rotation={[Math.PI / 2, 0, 0]} material={boreConcMat}>
-                        <cylinderGeometry args={[2.24, 2.24, 15.8, 44, 1, true]} />
-                    </mesh>
-                </group>
-            </group>
-
-            {/* Main stacked RCC pipe rows */}
-            <PyramidStack position={[-13, 0, -5]} radius={0.76} length={3.8} cols={4} type="normal" />
-            <PyramidStack position={[-13, 0, -13]} radius={0.82} length={4.0} cols={3} type="spigot" />
+            {/* Foreground & Mid-Yard Pyramid RCC Pipe Stacks */}
+            <PyramidStack position={[1, 0, -4.5]} radius={0.78} length={4.0} cols={4} type="spigot" />
+            <PyramidStack position={[-11, 0, -5]} radius={0.76} length={3.8} cols={4} type="normal" />
+            <PyramidStack position={[-11, 0, -13]} radius={0.82} length={4.0} cols={3} type="spigot" />
             {!isMobile && (
                 <>
-                    <PyramidStack position={[14, 0, -4]} radius={0.68} length={3.4} cols={4} type="interlocking" />
-                    <PyramidStack position={[2, 0, -18]} radius={0.92} length={4.2} cols={3} type="normal" />
+                    <PyramidStack position={[14, 0, -4.5]} radius={0.68} length={3.5} cols={4} type="interlocking" />
+                    <PyramidStack position={[2, 0, -16]} radius={0.88} length={4.2} cols={3} type="normal" />
                 </>
             )}
 
-            {/* Precast Well Rings stack near inspection bay */}
-            <group position={[5.6, 0, -2.5]}>
+            {/* Precast Well Rings Stack */}
+            <group position={[6.8, 0, -2.5]}>
                 {[0, 1, 2].map((i) => (
                     <DetailedRCCPipe
                         key={i}
-                        radius={0.85}
-                        length={0.62}
+                        radius={0.84}
+                        length={0.6}
                         wall={0.14}
                         axis="y"
                         type="interlocking"
-                        position={[0, 0.31 + i * 0.64, 0]}
+                        position={[0, 0.3 + i * 0.62, 0]}
                         repeat={[3, 1]}
                     />
                 ))}
@@ -375,35 +344,25 @@ function StackedPipeStorageYard({ isMobile, reducedMotion }) {
 }
 
 /**
- * 9-stage GSAP ScrollTrigger-driven cinematic camera trajectory + mouse parallax
+ * 4-stage smooth cinematic camera choreography across the sunlit factory campus.
+ * Framed cleanly so the left editorial hero text area never intersects 3D pipes or buildings.
  */
-function CinematicCameraController({ scrollProgressRef, onStageChange, reducedMotion }) {
+function CinematicCameraController({ scrollProgressRef, activeStageOverride, onStageChange, reducedMotion }) {
     const { camera } = useThree();
     const mouseRef = useRef({ x: 0, y: 0 });
-    const lookTarget = useRef(new THREE.Vector3(-1.5, 1.8, -4.5));
+    const lookTarget = useRef(new THREE.Vector3(-4, 3.2, -10));
     const lastStageRef = useRef(-1);
 
-    // 9 keyframes: Factory overview -> Road & trucks -> Enter monumental pipe -> Travel INSIDE pipe -> Exit to gantry & plant
     const keyframes = useMemo(
         () => [
-            // 0: Aerial wide-angle overview of industrial facility
-            { p: 0.0, pos: [24, 19, 32], look: [0, 3, -10] },
-            // 1: Slowly move down towards factory entrance
-            { p: 0.12, pos: [14, 8.5, 22], look: [0, 2.5, 0] },
-            // 2: Travel along industrial road & heavy vehicles
-            { p: 0.24, pos: [-7, 3.8, 16.5], look: [6, 2.2, 8] },
-            // 3: Reveal stacked concrete pipes & align with monumental pipe mouth
-            { p: 0.36, pos: [0.5, 3.2, 5.5], look: [0, 2.7, -12] },
-            // 4: Approach the circular pipe opening
-            { p: 0.48, pos: [0, 2.7, -1.5], look: [0, 2.7, -20] },
-            // 5: Travel INSIDE the concrete pipe bore
-            { p: 0.62, pos: [0, 2.7, -11.5], look: [0, 2.7, -28] },
-            // 6: Exit far end past inspecting engineers
-            { p: 0.76, pos: [2.8, 2.6, -22.5], look: [8, 3.2, -14] },
-            // 7: Reveal overhead gantry crane & manufacturing sheds
-            { p: 0.88, pos: [18, 9.2, -4], look: [8, 5.8, -18] },
-            // 8: Smooth pull-up transition into Company Introduction
-            { p: 1.0, pos: [0, 14, 16], look: [0, 3, -16] },
+            // 0: Sunlit wide aerial panorama (subject framed slightly right of left text panel)
+            { p: 0.0, pos: [28, 17, 30], look: [-4, 3.2, -10] },
+            // 1: Low glide past stacked grey RCC spun pipes & yellow gantry crane
+            { p: 0.33, pos: [17, 6.8, 15], look: [0, 2.4, -7] },
+            // 2: Sweeping past batching silos, factory bay & PPE inspection engineers
+            { p: 0.66, pos: [-6, 7.2, 16], look: [-13, 4.0, -14] },
+            // 3: Tracking heavy flatbed RCC pipe haulers on the sunlit access highway
+            { p: 1.0, pos: [6, 5.4, 24], look: [2, 2.0, 9] },
         ],
         []
     );
@@ -421,8 +380,10 @@ function CinematicCameraController({ scrollProgressRef, onStageChange, reducedMo
     const desiredLook = useMemo(() => new THREE.Vector3(), []);
 
     useFrame((_, delta) => {
-        const p = Math.min(1, Math.max(0, scrollProgressRef.current || 0));
-        const stageIdx = Math.min(8, Math.floor(p * 8.99));
+        const scrollP = Math.min(1, Math.max(0, scrollProgressRef.current || 0));
+        const p = activeStageOverride !== null ? activeStageOverride / 3 : scrollP;
+
+        const stageIdx = Math.min(3, Math.floor(p * 3.99));
         if (stageIdx !== lastStageRef.current) {
             lastStageRef.current = stageIdx;
             onStageChange?.(stageIdx);
@@ -434,12 +395,11 @@ function CinematicCameraController({ scrollProgressRef, onStageChange, reducedMo
         const b = keyframes[i + 1];
         const span = Math.max(0.0001, b.p - a.p);
         const rawT = Math.min(1, Math.max(0, (p - a.p) / span));
-        // Smooth hermite easing between keyframes
         const t = rawT * rawT * (3 - 2 * rawT);
 
         desiredPos.set(
-            THREE.MathUtils.lerp(a.pos[0], b.pos[0], t) + (reducedMotion ? 0 : mouseRef.current.x * 1.35),
-            THREE.MathUtils.lerp(a.pos[1], b.pos[1], t) - (reducedMotion ? 0 : mouseRef.current.y * 0.75),
+            THREE.MathUtils.lerp(a.pos[0], b.pos[0], t) + (reducedMotion ? 0 : mouseRef.current.x * 1.2),
+            THREE.MathUtils.lerp(a.pos[1], b.pos[1], t) - (reducedMotion ? 0 : mouseRef.current.y * 0.6),
             THREE.MathUtils.lerp(a.pos[2], b.pos[2], t)
         );
         desiredLook.set(
@@ -448,7 +408,7 @@ function CinematicCameraController({ scrollProgressRef, onStageChange, reducedMo
             THREE.MathUtils.lerp(a.look[2], b.look[2], t)
         );
 
-        const k = reducedMotion ? 1 : 1 - Math.exp(-5.5 * Math.min(delta, 0.05));
+        const k = reducedMotion ? 1 : 1 - Math.exp(-5.0 * Math.min(delta, 0.05));
         camera.position.lerp(desiredPos, k);
         lookTarget.current.lerp(desiredLook, k);
         camera.lookAt(lookTarget.current);
@@ -459,6 +419,7 @@ function CinematicCameraController({ scrollProgressRef, onStageChange, reducedMo
 
 export function HeroIndustrialWorld({
     scrollProgressRef,
+    activeStageOverride = null,
     onStageChange,
     isMobile,
     reducedMotion,
@@ -468,147 +429,129 @@ export function HeroIndustrialWorld({
 
     return (
         <AssetErrorBoundary>
-        <Canvas
-            shadows
-            frameloop={inView ? 'always' : 'demand'}
-            dpr={isMobile ? [1, 1.25] : [1, 1.65]}
-            camera={{ position: [24, 19, 32], fov: isMobile ? 60 : 48, near: 0.2, far: 300 }}
-            gl={{
-                antialias: !isMobile,
-                toneMapping: THREE.ACESFilmicToneMapping,
-                toneMappingExposure: 1.05,
-                powerPreference: 'high-performance',
-            }}
-            style={{ pointerEvents: 'none' }}
-        >
-            <color attach="background" args={['#b7cde0']} />
-            <fog attach="fog" args={['#c4d6e5', 48, 165]} />
+            <Canvas
+                shadows
+                frameloop={inView ? 'always' : 'demand'}
+                dpr={isMobile ? [1, 1.25] : [1, 1.65]}
+                camera={{ position: [28, 17, 30], fov: isMobile ? 58 : 46, near: 0.2, far: 300 }}
+                gl={{
+                    antialias: !isMobile,
+                    toneMapping: THREE.ACESFilmicToneMapping,
+                    toneMappingExposure: 1.15,
+                    outputColorSpace: THREE.SRGBColorSpace,
+                    powerPreference: 'high-performance',
+                }}
+                style={{ pointerEvents: 'none' }}
+            >
+                <color attach="background" args={['#cde3f4']} />
+                <fog attach="fog" args={['#d8e8f5', 65, 190]} />
 
-            {/* Natural daytime sky + Poly Haven industrial HDRI reflections */}
-            <Sky sunPosition={[45, 28, 22]} turbidity={4.2} rayleigh={1.1} mieCoefficient={0.005} />
-            <AssetErrorBoundary>
-                <Suspense fallback={null}>
-                    <Environment files={assetUrl('assets/hdr/industrial_sky.hdr')} environmentIntensity={0.85} />
-                </Suspense>
-            </AssetErrorBoundary>
+                <Sky sunPosition={[48, 34, 24]} turbidity={3.2} rayleigh={0.85} mieCoefficient={0.004} />
+                <ProceduralEnvironment preset="daylight" intensity={0.95} />
 
-            <hemisphereLight args={['#dceeff', '#3a4652', 0.55]} />
-            <directionalLight
-                position={[32, 36, 24]}
-                intensity={2.2}
-                color="#fff4dd"
-                castShadow
-                shadow-mapSize={[shadowSize, shadowSize]}
-                shadow-camera-left={-42}
-                shadow-camera-right={42}
-                shadow-camera-top={42}
-                shadow-camera-bottom={-42}
-                shadow-camera-near={5}
-                shadow-camera-far={130}
-                shadow-bias={-0.0004}
-            />
+                <hemisphereLight args={['#eef6ff', '#7d8a96', 1.05]} />
+                <directionalLight
+                    position={[36, 42, 26]}
+                    intensity={2.4}
+                    color="#fff5e0"
+                    castShadow
+                    shadow-mapSize={[shadowSize, shadowSize]}
+                    shadow-camera-left={-44}
+                    shadow-camera-right={44}
+                    shadow-camera-top={44}
+                    shadow-camera-bottom={-44}
+                    shadow-camera-near={5}
+                    shadow-camera-far={135}
+                    shadow-bias={-0.0004}
+                />
+                <directionalLight position={[-28, 22, -16]} intensity={0.75} color="#c5e1ff" />
 
-            <ManufacturingFacilityArchitecture isMobile={isMobile} />
-            <StackedPipeStorageYard isMobile={isMobile} reducedMotion={reducedMotion} />
-            <GantryCraneAssembly position={[12, 0, -14]} />
+                <ManufacturingFacilityArchitecture isMobile={isMobile} />
+                <StackedPipeStorageYard isMobile={isMobile} />
+                <GantryCraneAssembly position={[12, 0, -13]} reducedMotion={reducedMotion} />
 
-            {/* Heavy industrial vehicles operating on Indian Left-Hand Traffic (LHT) plant road */}
-            <FlatbedPipeTruck
-                position={[-18, 0, 8.6]}
-                rotationY={Math.PI / 2}
-                cabColor="#1769AA"
-                moving={!reducedMotion}
-                speed={4.6}
-                patrolSpan={52}
-                axis="x"
-                direction={1}
-                pipeCount={3}
-            />
-            <FlatbedPipeTruck
-                position={[24, 0, 13.4]}
-                rotationY={-Math.PI / 2}
-                cabColor="#102B46"
-                moving={!reducedMotion}
-                speed={3.8}
-                patrolSpan={52}
-                axis="x"
-                direction={-1}
-                phase={1.8}
-                pipeCount={2}
-            />
-            <HydraulicExcavator position={[22, 0, -2]} rotationY={-0.6} animate={!reducedMotion} />
-            <IndustrialForklift position={[-7.5, 0, -1.2]} rotationY={0.85} carryPipe />
+                {/* Heavy industrial vehicles on sunlit plant road */}
+                <FlatbedPipeTruck
+                    position={[-18, 0, 8.6]}
+                    rotationY={Math.PI / 2}
+                    cabColor="#1b73b8"
+                    moving={!reducedMotion}
+                    speed={4.6}
+                    patrolSpan={52}
+                    axis="x"
+                    direction={1}
+                    pipeCount={3}
+                />
+                <FlatbedPipeTruck
+                    position={[24, 0, 13.4]}
+                    rotationY={-Math.PI / 2}
+                    cabColor="#173d63"
+                    moving={!reducedMotion}
+                    speed={3.8}
+                    patrolSpan={52}
+                    axis="x"
+                    direction={-1}
+                    phase={1.8}
+                    pipeCount={2}
+                />
+                <HydraulicExcavator position={[21, 0, -2]} rotationY={-0.6} animate={!reducedMotion} />
+                <IndustrialForklift position={[-6.5, 0, -0.8]} rotationY={0.85} carryPipe />
 
-            {/* Real rigged 3D workers & engineers wearing hard hats and reflective vests */}
-            <AssetErrorBoundary>
-                <Suspense fallback={null}>
-                    <RealisticWorker
-                    position={[3.8, 0, -2.2]}
+                {/* PPE Engineers & Operators */}
+                <RealisticWorker
+                    position={[4.2, 0, -2.0]}
                     rotationY={-0.7}
                     mode="inspect"
                     helmetColor="white"
                     vestColor="#F07828"
-                    coatTint="#102B46"
+                    coatTint="#173d63"
                 />
                 <RealisticWorker
-                    position={[4.6, 0, -19.5]}
-                    rotationY={-2.2}
+                    position={[5.2, 0, -10.5]}
+                    rotationY={-2.0}
                     mode="inspect"
                     helmetColor="yellow"
                     vestColor="#E8B64B"
-                    coatTint="#1769AA"
+                    coatTint="#1b73b8"
                     phase={1.4}
                 />
                 <RealisticWorker
-                    position={[-4.8, 0, 2.5]}
+                    position={[-4.2, 0, 2.5]}
                     rotationY={0.4}
                     mode="guide"
                     helmetColor="yellow"
                     vestColor="#F07828"
-                    coatTint="#2b3d4f"
+                    coatTint="#2b455e"
                     phase={0.8}
                 />
                 <RealisticWorker
-                    position={[8.8, 0, -6.5]}
+                    position={[9.2, 0, -6.5]}
                     mode="walk"
                     patrolAxis="z"
-                    patrolDistance={4.2}
-                    speed={0.85}
+                    patrolDistance={4.0}
+                    speed={0.82}
                     helmetColor="yellow"
                     vestColor="#F07828"
                     phase={0.5}
                 />
-                {!isMobile && (
-                    <RealisticWorker
-                        position={[-9.5, 0, 3.8]}
-                        mode="walk"
-                        patrolAxis="x"
-                        patrolDistance={4.5}
-                        speed={0.78}
-                        helmetColor="white"
-                        vestColor="#E8B64B"
-                        phase={2.2}
-                    />
-                )}
-                </Suspense>
-            </AssetErrorBoundary>
 
-            <ContactShadows
-                frames={1}
-                position={[0, 0.01, -4]}
-                opacity={0.35}
-                scale={60}
-                blur={2}
-                far={12}
-                resolution={isMobile ? 256 : 512}
-            />
+                <ContactShadows
+                    frames={1}
+                    position={[0, 0.01, -4]}
+                    opacity={0.3}
+                    scale={64}
+                    blur={2.2}
+                    far={12}
+                    resolution={isMobile ? 256 : 512}
+                />
 
-            <CinematicCameraController
-                scrollProgressRef={scrollProgressRef}
-                onStageChange={onStageChange}
-                reducedMotion={reducedMotion}
-            />
-        </Canvas>
+                <CinematicCameraController
+                    scrollProgressRef={scrollProgressRef}
+                    activeStageOverride={activeStageOverride}
+                    onStageChange={onStageChange}
+                    reducedMotion={reducedMotion}
+                />
+            </Canvas>
         </AssetErrorBoundary>
     );
 }

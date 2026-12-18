@@ -34,23 +34,23 @@ export function ProjectsSection({ reducedMotion }) {
         <section
             id="infrastructure"
             ref={containerRef}
-            className="relative overflow-hidden bg-[#102B46] py-24 text-white sm:py-32"
+            className="relative overflow-hidden bg-gradient-to-b from-[#F4F7FB] via-[#EBF2F9] to-[#F7F9FC] py-24 text-[#102B46] sm:py-32"
         >
             {/* Subtle atmospheric glow */}
-            <div className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#1769AA]/25 blur-[120px]" />
+            <div className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#1769AA]/12 blur-[120px]" />
 
             <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
                 <div className="mb-14 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                     <div className="max-w-3xl">
-                        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#E8B64B]">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-[#1769AA]/20 bg-[#1769AA]/10 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#1769AA]">
                             <Compass className="h-3.5 w-3.5 text-[#F07828]" />
                             Infrastructure Applications
                         </span>
-                        <h2 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-tight text-white sm:text-5xl lg:text-6xl">
+                        <h2 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-tight text-[#102B46] sm:text-5xl lg:text-6xl">
                             POWERING THE INFRASTRUCTURE THAT MOVES INDIA.
                         </h2>
                     </div>
-                    <p className="max-w-md text-sm leading-relaxed text-[#AEB8C2] sm:text-base">
+                    <p className="max-w-md text-sm leading-relaxed text-[#455666] sm:text-base">
                         Supplied across civil works, NHAI corridors, PWD infrastructure, industrial parks, and urban developments
                         across South India.
                     </p>
@@ -61,7 +61,7 @@ export function ProjectsSection({ reducedMotion }) {
                     {INFRASTRUCTURE_SECTORS.map((sector, idx) => (
                         <article
                             key={sector.id}
-                            className="sector-card group relative h-[320px] overflow-hidden rounded-3xl border border-white/12 bg-[#0b1f33] shadow-2xl sm:h-[380px]"
+                            className="sector-card group relative h-[320px] overflow-hidden rounded-3xl border border-[#102B46]/12 bg-[#173a5e] shadow-[0_18px_50px_rgba(16,43,70,0.14)] sm:h-[380px]"
                         >
                             <img
                                 src={sector.image}

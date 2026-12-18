@@ -2,9 +2,12 @@ import React from 'react';
 import { Truck } from 'lucide-react';
 import { LogisticsScene3D } from '../three/LogisticsScene3D';
 import { useInView } from '../hooks/useInView';
+import { isWebGLSupported } from '../utils/webglSupport';
+import { assetUrl } from '../utils/assetUrl';
 
 export function LogisticsSection({ isMobile, reducedMotion }) {
     const [sectionRef, inView] = useInView('250px 0px');
+    const webglReady = isWebGLSupported();
 
     return (
         <section
@@ -50,7 +53,15 @@ export function LogisticsSection({ isMobile, reducedMotion }) {
 
                     {/* Live 3D Tracking Highway Logistics Scene */}
                     <div className="relative h-[380px] overflow-hidden rounded-3xl border border-[#102B46]/15 bg-[#b9d2e6] shadow-[0_24px_70px_rgba(16,43,70,0.16)] sm:h-[460px] lg:col-span-7">
-                        <LogisticsScene3D isMobile={isMobile} reducedMotion={reducedMotion} inView={inView} />
+                        {webglReady ? (
+                            <LogisticsScene3D isMobile={isMobile} reducedMotion={reducedMotion} inView={inView} />
+                        ) : (
+                            <img
+                                src={assetUrl('assets/images/infra-highway.jpg')}
+                                alt="PRV Spun Pipe highway logistics supply"
+                                className="h-full w-full object-cover"
+                            />
+                        )}
                         <div className="glass-navy pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl px-5 py-3.5 text-white">
                             <div>
                                 <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#E8B64B]">

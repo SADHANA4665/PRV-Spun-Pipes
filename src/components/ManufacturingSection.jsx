@@ -2,17 +2,20 @@ import React, { useState } from 'react';
 import { MANUFACTURING_STEPS } from '../data/siteData';
 import { ManufacturingScene3D } from '../three/ManufacturingScene3D';
 import { useInView } from '../hooks/useInView';
+import { isWebGLSupported } from '../utils/webglSupport';
+import { assetUrl } from '../utils/assetUrl';
 import { Cog } from 'lucide-react';
 
 export function ManufacturingSection({ isMobile, reducedMotion }) {
     const [activeStep, setActiveStep] = useState(0);
     const [sectionRef, inView] = useInView('250px 0px');
+    const webglReady = isWebGLSupported();
 
     return (
         <section
             id="manufacturing"
             ref={sectionRef}
-            className="relative overflow-hidden bg-[#171C22] py-24 text-white sm:py-32"
+            className="relative overflow-hidden bg-gradient-to-b from-[#173a5e] via-[#133252] to-[#102B46] py-24 text-white sm:py-32"
         >
             <div className="mx-auto max-w-7xl px-5 sm:px-8">
                 <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -33,13 +36,21 @@ export function ManufacturingSection({ isMobile, reducedMotion }) {
 
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
                     {/* Interactive 3D Manufacturing Line Viewport */}
-                    <div className="relative h-[380px] overflow-hidden rounded-3xl border border-white/10 bg-[#10151b] shadow-2xl sm:h-[480px] lg:col-span-7 lg:h-auto lg:min-h-[540px]">
-                        <ManufacturingScene3D
-                            activeStep={activeStep}
-                            isMobile={isMobile}
-                            reducedMotion={reducedMotion}
-                            inView={inView}
-                        />
+                    <div className="relative h-[380px] overflow-hidden rounded-3xl border border-white/15 bg-[#26384b] shadow-2xl sm:h-[480px] lg:col-span-7 lg:h-auto lg:min-h-[540px]">
+                        {webglReady ? (
+                            <ManufacturingScene3D
+                                activeStep={activeStep}
+                                isMobile={isMobile}
+                                reducedMotion={reducedMotion}
+                                inView={inView}
+                            />
+                        ) : (
+                            <img
+                                src={assetUrl('assets/images/factory-yard.jpg')}
+                                alt="PRV Spun Pipe manufacturing process"
+                                className="h-full w-full object-cover"
+                            />
+                        )}
                         <div className="glass-charcoal pointer-events-none absolute bottom-4 left-4 right-4 rounded-2xl p-4 sm:bottom-6 sm:left-6 sm:right-6">
                             <div className="flex items-center justify-between gap-4">
                                 <div>

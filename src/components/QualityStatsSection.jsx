@@ -86,7 +86,7 @@ export function QualityStatsSection({ reducedMotion }) {
         <section
             id="quality"
             ref={sectionRef}
-            className="relative overflow-hidden bg-gradient-to-b from-[#102B46] via-[#0d243b] to-[#171C22] py-24 text-white sm:py-32"
+            className="relative overflow-hidden bg-gradient-to-b from-[#16426e] via-[#123559] to-[#102B46] py-24 text-white sm:py-32"
         >
             {/* Scrolling Industrial Capability Marquee */}
             <div className="mb-20 overflow-hidden border-y border-white/10 bg-white/[0.03] py-4">

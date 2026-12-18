@@ -7,5 +7,15 @@ export default defineConfig({
     assetsInclude: ['**/*.glb', '**/*.gltf', '**/*.hdr'],
     build: {
         chunkSizeWarningLimit: 1200,
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                    'react-vendor': ['react', 'react-dom'],
+                    'three-core': ['three'],
+                    'r3f-drei': ['@react-three/fiber', '@react-three/drei'],
+                    'motion-ui': ['gsap', 'lenis', 'lucide-react'],
+                },
+            },
+        },
     },
 });

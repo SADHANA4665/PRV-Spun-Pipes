@@ -1,31 +1,31 @@
-import React, { Suspense, useMemo, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import { DetailedRCCPipe } from './components/ProductModels3D';
+import { ProceduralEnvironment } from './components/ProceduralEnvironment';
 import { FlatbedPipeTruck, HighwayCarGLB, HighwayTruckGLB } from './components/IndustrialVehicles';
 import { getAsphaltMaterial, getConcreteMaterial, getSafetyGearMaterials, getSteelPlateMaterial } from './materials';
-import { assetUrl } from '../utils/assetUrl';
 import { AssetErrorBoundary } from '../components/AssetErrorBoundary';
 
-function StylizedHighwayTree({ position = [0, 0, 0], scale = 1 }) {
-    const trunkMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5b422f', roughness: 0.92 }), []);
-    const leafMatA = useMemo(() => new THREE.MeshStandardMaterial({ color: '#395d34', roughness: 0.85 }), []);
-    const leafMatB = useMemo(() => new THREE.MeshStandardMaterial({ color: '#497340', roughness: 0.82 }), []);
+function HighwayTree({ position = [0, 0, 0], scale = 1 }) {
+    const trunkMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6b4e37', roughness: 0.92 }), []);
+    const leafMatA = useMemo(() => new THREE.MeshStandardMaterial({ color: '#47763d', roughness: 0.84 }), []);
+    const leafMatB = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5c8c4c', roughness: 0.8 }), []);
 
     return (
         <group position={position} scale={scale}>
             <mesh position={[0, 1.5, 0]} material={trunkMat} castShadow>
-                <cylinderGeometry args={[0.16, 0.26, 3.0, 8]} />
+                <cylinderGeometry args={[0.16, 0.25, 3.0, 10]} />
             </mesh>
             <mesh position={[0, 3.6, 0]} material={leafMatA} castShadow>
-                <icosahedronGeometry args={[1.45, 1]} />
+                <sphereGeometry args={[1.4, 16, 12]} />
             </mesh>
             <mesh position={[0.75, 3.2, 0.4]} material={leafMatB} castShadow>
-                <icosahedronGeometry args={[1.0, 1]} />
+                <sphereGeometry args={[1.0, 14, 10]} />
             </mesh>
             <mesh position={[-0.7, 3.1, -0.35]} material={leafMatB} castShadow>
-                <icosahedronGeometry args={[1.05, 1]} />
+                <sphereGeometry args={[1.05, 14, 10]} />
             </mesh>
         </group>
     );
@@ -41,13 +41,13 @@ function StormwaterFlow({ reducedMotion }) {
     const waterMat = useMemo(
         () =>
             new THREE.MeshPhysicalMaterial({
-                color: '#2589d8',
-                emissive: '#0c4375',
-                emissiveIntensity: 0.55,
-                roughness: 0.15,
-                metalness: 0.1,
+                color: '#2e97eb',
+                emissive: '#115896',
+                emissiveIntensity: 0.45,
+                roughness: 0.14,
+                metalness: 0.08,
                 transparent: true,
-                opacity: 0.78,
+                opacity: 0.8,
             }),
         []
     );
@@ -68,7 +68,6 @@ function StormwaterFlow({ reducedMotion }) {
 
     return (
         <group>
-            {/* Flowing water level along main underground RCC trunk line */}
             <mesh ref={streamRef} position={[4.2, -4.75, 0]} material={waterMat}>
                 <boxGeometry args={[1.4, 0.65, 48]} />
             </mesh>
@@ -100,26 +99,25 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
 
     const asphaltMat = useMemo(() => getAsphaltMaterial([2.5, 22]), []);
     const steelMat = useMemo(() => getSteelPlateMaterial([2, 1], '#95a1ad'), []);
-    const concMat = useMemo(() => getConcreteMaterial({ repeat: [3, 2], tint: '#cbd3d9' }), []);
+    const concMat = useMemo(() => getConcreteMaterial({ repeat: [3, 2], tint: '#d0d7dd' }), []);
     const mats = useMemo(() => getSafetyGearMaterials(), []);
 
-    const grassMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4c6643', roughness: 0.95 }), []);
-    const soilTop = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5b4634', roughness: 0.98 }), []);
-    const soilSub = useMemo(() => new THREE.MeshStandardMaterial({ color: '#8c6e4b', roughness: 0.96 }), []);
-    const soilGravel = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5e656c', roughness: 0.94 }), []);
+    const grassMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5b8248', roughness: 0.94 }), []);
+    const soilTop = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6b513b', roughness: 0.96 }), []);
+    const soilSub = useMemo(() => new THREE.MeshStandardMaterial({ color: '#9a7a54', roughness: 0.95 }), []);
+    const soilGravel = useMemo(() => new THREE.MeshStandardMaterial({ color: '#707880', roughness: 0.92 }), []);
     const chamberMat = useMemo(
         () =>
             getConcreteMaterial({
                 repeat: [2, 2],
-                tint: '#b8c1c8',
+                tint: '#c4cdd5',
                 transparent: true,
-                opacity: 0.52,
+                opacity: 0.48,
                 side: THREE.DoubleSide,
             }),
         []
     );
 
-    // Slide the foreground cutaway earth/pavement wall slightly down/open as camera descends
     useFrame(() => {
         const p = Math.min(1, Math.max(0, scrollProgressRef.current || 0));
         const cut = Math.min(1, Math.max(0, (p - 0.24) / 0.26));
@@ -134,12 +132,11 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
 
     return (
         <group>
-            {/* Main Expressway Asphalt Deck (Right half stays intact so traffic keeps driving overhead!) */}
+            {/* Expressway Asphalt Deck */}
             <mesh position={[0, -0.14, 0]} material={asphaltMat} receiveShadow>
                 <boxGeometry args={[16.5, 0.28, 96]} />
             </mesh>
 
-            {/* Solid yellow center median & white dashed lane markings */}
             <mesh position={[-0.14, 0.02, 0]} material={mats.yellowHelmet}>
                 <boxGeometry args={[0.14, 0.03, 96]} />
             </mesh>
@@ -155,7 +152,7 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
                 ))
             )}
 
-            {/* Steel W-Beam Highway Crash Barriers */}
+            {/* Steel W-Beam Crash Barriers */}
             {[-8.4, 8.4].map((x) => (
                 <group key={x} position={[x, 0, 0]}>
                     <mesh position={[0, 0.62, 0]} material={steelMat} castShadow>
@@ -169,7 +166,7 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
                 </group>
             ))}
 
-            {/* Highway Dual-Arm Streetlights */}
+            {/* Highway Streetlights */}
             {Array.from({ length: isMobile ? 5 : 8 }).map((_, i) => {
                 const z = -36 + i * (isMobile ? 18 : 11);
                 return (
@@ -182,13 +179,13 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
                         </mesh>
                         <mesh position={[-2.1, 7.45, 0]}>
                             <boxGeometry args={[0.55, 0.14, 0.28]} />
-                            <meshStandardMaterial color="#fff8e0" emissive="#ffe5a3" emissiveIntensity={1.1} />
+                            <meshStandardMaterial color="#fff8e0" emissive="#ffe5a3" emissiveIntensity={1.0} />
                         </mesh>
                     </group>
                 );
             })}
 
-            {/* Landscaped Embankment & Roadside Trees (Right Side + Foreground Cutaway Curtain) */}
+            {/* Landscaped Green Embankments & Trees */}
             <mesh position={[21, -0.25, 0]} material={grassMat} receiveShadow>
                 <boxGeometry args={[24, 0.4, 96]} />
             </mesh>
@@ -199,16 +196,15 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
             </group>
 
             {Array.from({ length: isMobile ? 6 : 10 }).map((_, i) => (
-                <StylizedHighwayTree
+                <HighwayTree
                     key={i}
                     position={[13.5 + (i % 2) * 3.5, -0.1, -38 + i * (isMobile ? 14 : 8.5)]}
-                    scale={0.9 + (i % 3) * 0.22}
+                    scale={0.9 + (i % 3) * 0.2}
                 />
             ))}
 
-            {/* Stratified Sub-Surface Soil & Aggregate Cutaway Cross-Section */}
+            {/* Stratified Sub-Surface Soil & Cutaway Cross-Section */}
             <group position={[0, 0, 0]}>
-                {/* Back retaining soil wall behind pipes */}
                 <mesh position={[12.5, -1.6, 0]} material={soilTop}>
                     <boxGeometry args={[12, 2.5, 64]} />
                 </mesh>
@@ -219,7 +215,6 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
                     <boxGeometry args={[12, 2.3, 64]} />
                 </mesh>
 
-                {/* Sliding front cutaway soil veil */}
                 <group ref={cutawaySoilRef} position={[-4.5, 0, 0]}>
                     <mesh position={[-6.5, -1.6, 0]} material={soilTop}>
                         <boxGeometry args={[8, 2.5, 64]} />
@@ -232,7 +227,6 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
                     </mesh>
                 </group>
 
-                {/* Engineered Concrete Trench Foundation Bedding Slab */}
                 <mesh position={[0, -6.35, 0]} material={concMat} receiveShadow>
                     <boxGeometry args={[15, 0.7, 56]} />
                 </mesh>
@@ -240,13 +234,11 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
                 {/* Twin Underground RCC Spigot-and-Socket Stormwater Drainage Lines */}
                 {[-4.2, 4.2].map((px) => (
                     <group key={px}>
-                        {/* Concrete cradle saddles under every pipe joint */}
                         {Array.from({ length: 10 }).map((_, i) => (
                             <mesh key={i} position={[px, -5.75, -22.5 + i * 5.0]} material={concMat}>
                                 <boxGeometry args={[3.1, 0.65, 0.55]} />
                             </mesh>
                         ))}
-                        {/* Segment-by-segment thick-walled RCC pipes with cutaway window on near pipe */}
                         {Array.from({ length: 10 }).map((_, i) => (
                             <DetailedRCCPipe
                                 key={i}
@@ -264,13 +256,12 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
                     </group>
                 ))}
 
-                {/* Precast Concrete Inspection Drainage Manhole Chambers */}
+                {/* Precast Inspection Manhole Chambers */}
                 {[-12, 12].map((z) => (
                     <group key={z} position={[0, -3.5, z]}>
                         <mesh material={chamberMat}>
                             <boxGeometry args={[11.6, 5.2, 3.6]} />
                         </mesh>
-                        {/* Vertical access shaft rising to road shoulder */}
                         <DetailedRCCPipe
                             radius={0.9}
                             length={2.2}
@@ -286,24 +277,18 @@ function ExpresswayAndSubsurface({ scrollProgressRef, isMobile, reducedMotion })
                 <StormwaterFlow reducedMotion={reducedMotion} />
             </group>
 
-            {/* Moving Highway Traffic Above Grade — Strict Indian Left-Hand Traffic (LHT) */}
-            {/* +Z traffic drives on the LEFT (+X side: x=+2.1 inner lane, x=+5.8 outer heavy lane) */}
-            {/* -Z traffic drives on the LEFT (-X side: x=-2.1 inner lane, x=-5.8 outer heavy lane) */}
-            <AssetErrorBoundary>
-                <Suspense fallback={null}>
-                    <HighwayCarGLB position={[2.1, 0.02, -16]} color="#f5f7fa" direction={1} speed={16} span={46} />
-                    <HighwayCarGLB position={[2.1, 0.02, 16]} color="#1769AA" direction={1} speed={16} span={46} />
-                    <HighwayCarGLB position={[-2.1, 0.02, -22]} color="#d64527" direction={-1} speed={15} span={46} />
-                    {!isMobile && (
-                        <HighwayCarGLB position={[-2.1, 0.02, 14]} color="#4d5966" direction={-1} speed={15} span={46} />
-                    )}
-                    <HighwayTruckGLB position={[-5.8, 0.02, -6]} direction={-1} speed={9.2} span={46} />
-                </Suspense>
-            </AssetErrorBoundary>
+            {/* Moving Highway Traffic Above Grade (Indian LHT) */}
+            <HighwayCarGLB position={[2.1, 0.02, -16]} color="#f5f7fa" direction={1} speed={16} span={46} />
+            <HighwayCarGLB position={[2.1, 0.02, 16]} color="#1b73b8" direction={1} speed={16} span={46} />
+            <HighwayCarGLB position={[-2.1, 0.02, -22]} color="#e0522b" direction={-1} speed={15} span={46} />
+            {!isMobile && (
+                <HighwayCarGLB position={[-2.1, 0.02, 14]} color="#657382" direction={-1} speed={15} span={46} />
+            )}
+            <HighwayTruckGLB position={[-5.8, 0.02, -6]} direction={-1} speed={9.2} span={46} />
             <FlatbedPipeTruck
                 position={[5.8, 0.02, 10]}
                 rotationY={0}
-                cabColor="#1769AA"
+                cabColor="#1b73b8"
                 moving={!reducedMotion}
                 speed={9.5}
                 patrolSpan={46}
@@ -322,16 +307,10 @@ function HighwayCameraController({ scrollProgressRef, onStageChange, reducedMoti
 
     const keyframes = useMemo(
         () => [
-            // 0: Driving view along sunny expressway
-            { p: 0.0, pos: [-14, 5.2, 22], look: [0, 1.2, -4] },
-            // 1: Closer glide along expressway lanes
-            { p: 0.25, pos: [-12, 3.8, 8], look: [1, 0.8, -6] },
-            // 2: Cutaway descent beneath road surface
-            { p: 0.52, pos: [-13, -2.8, 12], look: [0, -4.3, 0] },
-            // 3: Close inspection of underground RCC pipes, joints & stormwater flow
-            { p: 0.78, pos: [-10.5, -4.2, -2], look: [1.5, -4.4, -4] },
-            // 4: Pull out showing chamber & highway overhead
-            { p: 1.0, pos: [-16, -2.2, -16], look: [0, -2.5, 0] },
+            { p: 0.0, pos: [-14, 5.2, 22], look: [0, 1.2, 0] },
+            { p: 0.32, pos: [-13, 1.5, 16], look: [-1, -2.5, 0] },
+            { p: 0.65, pos: [-13.5, -3.8, 12], look: [-1.5, -4.4, -2] },
+            { p: 1.0, pos: [-10.5, -3.2, 15], look: [1.5, -4.2, -5] },
         ],
         []
     );
@@ -341,10 +320,10 @@ function HighwayCameraController({ scrollProgressRef, onStageChange, reducedMoti
 
     useFrame((_, delta) => {
         const p = Math.min(1, Math.max(0, scrollProgressRef.current || 0));
-        const idx = Math.min(3, Math.floor(p * 3.99));
-        if (idx !== lastStage.current) {
-            lastStage.current = idx;
-            onStageChange?.(idx);
+        const st = Math.min(3, Math.floor(p * 3.99));
+        if (st !== lastStage.current) {
+            lastStage.current = st;
+            onStageChange?.(st);
         }
 
         let i = 0;
@@ -383,55 +362,52 @@ export function HighwayUndergroundScene({
 }) {
     return (
         <AssetErrorBoundary>
-        <Canvas
-            shadows
-            frameloop={inView ? 'always' : 'demand'}
-            dpr={isMobile ? [1, 1.25] : [1, 1.6]}
-            camera={{ position: [-14, 5.2, 22], fov: isMobile ? 58 : 46, near: 0.2, far: 250 }}
-            gl={{
-                antialias: !isMobile,
-                toneMapping: THREE.ACESFilmicToneMapping,
-                toneMappingExposure: 1.04,
-            }}
-            style={{ pointerEvents: 'none' }}
-        >
-            <color attach="background" args={['#b8d0e4']} />
-            <fog attach="fog" args={['#b8d0e4', 44, 145]} />
+            <Canvas
+                shadows
+                frameloop={inView ? 'always' : 'demand'}
+                dpr={isMobile ? [1, 1.25] : [1, 1.6]}
+                camera={{ position: [-14, 5.2, 22], fov: isMobile ? 58 : 46, near: 0.2, far: 250 }}
+                gl={{
+                    antialias: !isMobile,
+                    toneMapping: THREE.ACESFilmicToneMapping,
+                    toneMappingExposure: 1.15,
+                    outputColorSpace: THREE.SRGBColorSpace,
+                }}
+                style={{ pointerEvents: 'none' }}
+            >
+                <color attach="background" args={['#cfe4f5']} />
+                <fog attach="fog" args={['#d8e9f6', 55, 165]} />
 
-            <Sky sunPosition={[35, 32, 18]} turbidity={3.5} rayleigh={0.9} />
-            <AssetErrorBoundary>
-                <Suspense fallback={null}>
-                    <Environment files={assetUrl('assets/hdr/industrial_sky.hdr')} environmentIntensity={0.85} />
-                </Suspense>
-            </AssetErrorBoundary>
+                <Sky sunPosition={[35, 34, 18]} turbidity={3.2} rayleigh={0.85} />
+                <ProceduralEnvironment preset="daylight" intensity={0.95} />
 
-            <ambientLight intensity={0.4} />
-            <directionalLight
-                position={[24, 34, 18]}
-                intensity={2.0}
-                color="#fff5e0"
-                castShadow
-                shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
-                shadow-camera-left={-32}
-                shadow-camera-right={32}
-                shadow-camera-top={32}
-                shadow-camera-bottom={-32}
-            />
-            {/* Sub-surface gallery illumination so underground RCC pipes & joints show sharp detail */}
-            <pointLight position={[-6, -3.5, 4]} intensity={22} distance={34} color="#ffd9a0" />
-            <pointLight position={[-6, -3.5, -12]} intensity={22} distance={34} color="#84c5ff" />
+                <hemisphereLight args={['#eef6ff', '#6a7a68', 0.95]} />
+                <directionalLight
+                    position={[24, 34, 18]}
+                    intensity={2.3}
+                    color="#fff5e0"
+                    castShadow
+                    shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
+                    shadow-camera-left={-32}
+                    shadow-camera-right={32}
+                    shadow-camera-top={32}
+                    shadow-camera-bottom={-32}
+                />
+                {/* Bright sub-surface gallery illumination */}
+                <pointLight position={[-6, -3.5, 4]} intensity={24} distance={36} color="#ffe4b5" />
+                <pointLight position={[-6, -3.5, -12]} intensity={24} distance={36} color="#9ed1ff" />
 
-            <ExpresswayAndSubsurface
-                scrollProgressRef={scrollProgressRef}
-                isMobile={isMobile}
-                reducedMotion={reducedMotion}
-            />
-            <HighwayCameraController
-                scrollProgressRef={scrollProgressRef}
-                onStageChange={onStageChange}
-                reducedMotion={reducedMotion}
-            />
-        </Canvas>
+                <ExpresswayAndSubsurface
+                    scrollProgressRef={scrollProgressRef}
+                    isMobile={isMobile}
+                    reducedMotion={reducedMotion}
+                />
+                <HighwayCameraController
+                    scrollProgressRef={scrollProgressRef}
+                    onStageChange={onStageChange}
+                    reducedMotion={reducedMotion}
+                />
+            </Canvas>
         </AssetErrorBoundary>
     );
 }
