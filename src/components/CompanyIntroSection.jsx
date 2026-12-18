@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ShieldCheck, MapPin, Award } from 'lucide-react';
-import { COMPANY_CONTENT } from '../data/siteData';
+import { Award, MapPin, ShieldCheck } from 'lucide-react';
+import { COMPANY_CONTENT, SITE_CONFIG } from '../data/siteData';
 import { assetUrl } from '../utils/assetUrl';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,44 +13,58 @@ export function CompanyIntroSection({ reducedMotion }) {
     const countRef = useRef(null);
 
     useEffect(() => {
-        if (reducedMotion) {
-            if (countRef.current) countRef.current.textContent = '30+';
-            return;
-        }
+        if (reducedMotion) return;
 
         const ctx = gsap.context(() => {
-            // Counter animation
-            const obj = { val: 0 };
-            gsap.to(obj, {
-                val: 30,
-                duration: 1.6,
+            if (imgRef.current) {
+                gsap.fromTo(
+                    imgRef.current,
+                    { scale: 1.08, yPercent: -4 },
+                    {
+                        scale: 1.0,
+                        yPercent: 4,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: sectionRef.current,
+                            start: 'top bottom',
+                            end: 'bottom top',
+                            scrub: true,
+                        },
+                    }
+                );
+            }
+
+            if (countRef.current) {
+                const obj = { val: 0 };
+                gsap.to(obj, {
+                    val: 30,
+                    duration: 1.6,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: countRef.current,
+                        start: 'top 85%',
+                        once: true,
+                    },
+                    onUpdate: () => {
+                        if (countRef.current) {
+                            countRef.current.textContent = `${Math.round(obj.val)}+`;
+                        }
+                    },
+                });
+            }
+
+            gsap.from('.intro-reveal', {
+                y: 28,
+                opacity: 0,
+                duration: 0.85,
+                stagger: 0.1,
                 ease: 'power3.out',
                 scrollTrigger: {
-                    trigger: countRef.current,
-                    start: 'top 85%',
+                    trigger: sectionRef.current,
+                    start: 'top 76%',
                     once: true,
                 },
-                onUpdate: () => {
-                    if (countRef.current) countRef.current.textContent = `${Math.round(obj.val)}+`;
-                },
             });
-
-            // Subtle parallax on factory photo
-            gsap.fromTo(
-                imgRef.current,
-                { yPercent: -6, scale: 1.08 },
-                {
-                    yPercent: 6,
-                    scale: 1.0,
-                    ease: 'none',
-                    scrollTrigger: {
-                        trigger: sectionRef.current,
-                        start: 'top bottom',
-                        end: 'bottom top',
-                        scrub: 1,
-                    },
-                }
-            );
         }, sectionRef);
 
         return () => ctx.revert();
@@ -60,76 +74,81 @@ export function CompanyIntroSection({ reducedMotion }) {
         <section
             id="about"
             ref={sectionRef}
-            className="relative overflow-hidden bg-[#F7F8FA] py-24 text-[#102B46] sm:py-32"
+            className="relative overflow-hidden bg-[#F5F5F2] py-24 text-[#111111] sm:py-32"
         >
-            {/* Subtle Blue-to-Orange Accent Bar */}
-            <div className="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-[#1769AA]/10 blur-3xl" />
-            <div className="pointer-events-none absolute bottom-0 left-0 h-80 w-80 rounded-full bg-[#F07828]/10 blur-3xl" />
+            {/* Subtle authentic brushed concrete texture backdrop */}
+            <div
+                className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                style={{
+                    backgroundImage: `url(${assetUrl('assets/textures/concrete_diff.jpg')})`,
+                    backgroundSize: '420px 420px',
+                }}
+            />
 
-            <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
-                {/* Left: Real Industrial Factory Photograph with Parallax & Animated 30+ Overlay */}
+            <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
+                {/* Left: Authentic PRV Factory & Pipe Yard Photograph */}
                 <div className="relative lg:col-span-6">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-[0_24px_70px_rgba(16,43,70,0.18)]">
+                    <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-[#202020] shadow-[0_24px_70px_rgba(17,17,17,0.18)]">
                         <img
                             ref={imgRef}
-                            src={assetUrl('assets/images/factory-yard.jpg')}
-                            alt="PRV Spun Pipe RCC pipe manufacturing yard with gantry crane and safety engineers"
+                            src={SITE_CONFIG.heroPosterSrc}
+                            alt="PRV Spun Pipe precast concrete pipe manufacturing yard with gantry crane and engineers"
                             loading="lazy"
                             className="h-full w-full object-cover will-change-transform"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#102B46]/80 via-[#102B46]/15 to-transparent" />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-transparent to-transparent" />
 
-                        {/* Floating 30+ Years Experience Glass Badge */}
-                        <div className="glass-navy absolute bottom-5 left-5 right-5 flex items-center justify-between rounded-2xl p-5 text-white sm:right-auto sm:min-w-[300px]">
+                        {/* Floating 30+ Years Experience Card */}
+                        <div className="glass-dark absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl p-4 text-white sm:bottom-5 sm:left-5 sm:right-auto sm:min-w-[290px] sm:p-5">
                             <div>
                                 <div
                                     ref={countRef}
-                                    className="font-display text-4xl font-extrabold tracking-tight text-[#E8B64B] sm:text-5xl"
+                                    className="font-display text-4xl font-extrabold tracking-tight text-[#E87524] sm:text-5xl"
                                 >
                                     30+
                                 </div>
-                                <div className="mt-1 text-xs font-bold uppercase tracking-widest text-[#AEB8C2]">
+                                <div className="mt-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#A6A6A6]">
                                     Years of Industry Experience
                                 </div>
                             </div>
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F07828] text-white shadow-lg">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#E87524] text-white shadow-lg">
                                 <Award className="h-6 w-6" />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Right: Exact Company Copy & Split Editorial Layout */}
-                <div className="reveal-up lg:col-span-6">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-[#102B46]/8 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#1769AA]">
+                {/* Right: Editorial Company Copy */}
+                <div className="lg:col-span-6">
+                    <span className="intro-reveal inline-flex items-center gap-2 rounded-full border border-[#111111]/12 bg-white px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#E87524] shadow-sm">
                         About PRV Spun Pipe
                     </span>
-                    <h2 className="mt-4 font-display text-3xl font-extrabold uppercase leading-[1.02] tracking-tight text-[#102B46] sm:text-5xl">
+                    <h2 className="intro-reveal mt-4 font-display text-3xl font-extrabold uppercase leading-[1.02] tracking-tight text-[#111111] sm:text-5xl">
                         {COMPANY_CONTENT.headline}
                     </h2>
 
-                    <div className="mt-6 space-y-5 text-base leading-relaxed text-[#334353] sm:text-[17px]">
+                    <div className="intro-reveal mt-6 space-y-4 text-base leading-relaxed text-[#2d2d2d] sm:text-[17px]">
                         {COMPANY_CONTENT.paragraphs.map((p, idx) => (
                             <p key={idx}>{p}</p>
                         ))}
                     </div>
 
-                    <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="flex items-start gap-3 rounded-2xl border border-[#102B46]/10 bg-white p-4 shadow-sm">
-                            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#F07828]" />
+                    <div className="intro-reveal mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="flex items-start gap-3 rounded-2xl border border-[#111111]/10 bg-white p-4 shadow-sm">
+                            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#E87524]" />
                             <div>
-                                <div className="text-sm font-bold text-[#102B46]">4-State Service Footprint</div>
-                                <div className="mt-0.5 text-xs text-[#556575]">
+                                <div className="text-sm font-bold text-[#111111]">4 South Indian States</div>
+                                <div className="mt-0.5 text-xs text-[#555555]">
                                     Tamil Nadu, Andhra Pradesh, Kerala &amp; Karnataka
                                 </div>
                             </div>
                         </div>
-                        <div className="flex items-start gap-3 rounded-2xl border border-[#102B46]/10 bg-white p-4 shadow-sm">
-                            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#1769AA]" />
+                        <div className="flex items-start gap-3 rounded-2xl border border-[#111111]/10 bg-white p-4 shadow-sm">
+                            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#E87524]" />
                             <div>
-                                <div className="text-sm font-bold text-[#102B46]">Verified Supply Record</div>
-                                <div className="mt-0.5 text-xs text-[#556575]">
-                                    Civil, NHAI, PWD &amp; Bureau Veritas Certified Quality
+                                <div className="text-sm font-bold text-[#111111]">Bureau Veritas Certified</div>
+                                <div className="mt-0.5 text-xs text-[#555555]">
+                                    Civil, NHAI, PWD &amp; Major Infrastructure Supply
                                 </div>
                             </div>
                         </div>

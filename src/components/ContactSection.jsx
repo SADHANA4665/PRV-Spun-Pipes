@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { PRODUCTS, SITE_CONFIG } from '../data/siteData';
+import { assetUrl } from '../utils/assetUrl';
 
 const INITIAL_FORM = {
     fullName: '',
@@ -25,7 +26,7 @@ export function ContactSection() {
             next.email = 'Enter a valid email address.';
         }
         if (!form.location.trim()) next.location = 'Project location is required.';
-        if (!form.message.trim()) next.message = 'Please share your pipe dimensions or project requirement.';
+        if (!form.message.trim()) next.message = 'Please share your project or pipe requirement.';
         return next;
     };
 
@@ -39,57 +40,64 @@ export function ContactSection() {
     };
 
     return (
-        <section
-            id="contact"
-            className="relative overflow-hidden bg-[#F7F8FA] py-24 text-[#102B46] sm:py-32"
-        >
-            <div className="pointer-events-none absolute -left-24 top-20 h-96 w-96 rounded-full bg-[#1769AA]/10 blur-3xl" />
-            <div className="pointer-events-none absolute -right-24 bottom-10 h-96 w-96 rounded-full bg-[#F07828]/10 blur-3xl" />
+        <section id="contact" className="relative overflow-hidden bg-[#202020] py-24 text-white sm:py-32">
+            {/* Subtle dark industrial concrete texture backdrop */}
+            <div
+                className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                style={{
+                    backgroundImage: `url(${assetUrl('assets/textures/concrete_diff.jpg')})`,
+                    backgroundSize: '420px 420px',
+                }}
+            />
 
             <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
                 <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-                    {/* Left: Headline & Configurable Contact Info */}
+                    {/* Left: Headline & Configurable Contact Placeholders */}
                     <div className="lg:col-span-5">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-[#102B46]/8 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#1769AA]">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-[#E87524]/40 bg-[#E87524]/15 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
                             Project Enquiry
                         </span>
-                        <h2 className="mt-4 font-display text-3xl font-extrabold uppercase leading-[1.02] tracking-tight text-[#102B46] sm:text-5xl">
+                        <h2 className="mt-4 font-display text-3xl font-extrabold uppercase leading-[1.02] tracking-tight text-white sm:text-5xl">
                             LET&apos;S BUILD SOMETHING THAT LASTS.
                         </h2>
-                        <p className="mt-5 text-base leading-relaxed text-[#425466]">
-                            Connect with PRV Spun Pipe for product specifications, civil &amp; highway culvert supply,
-                            and project logistics across Tamil Nadu, Andhra Pradesh, Kerala, and Karnataka.
+                        <p className="mt-5 text-base leading-relaxed text-[#d0d0d0]">
+                            Looking for reliable RCC pipe and precast concrete solutions for your next infrastructure
+                            project? Connect with PRV Spun Pipe.
                         </p>
 
                         <div className="mt-8 space-y-4">
-                            <div className="flex items-start gap-4 rounded-2xl border border-[#102B46]/10 bg-white p-5 shadow-sm">
-                                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#F07828]" />
+                            <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-[#111111]/80 p-5">
+                                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#E87524]" />
                                 <div>
-                                    <div className="text-xs font-bold uppercase tracking-wider text-[#1769AA]">
+                                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#E87524]">
                                         Service Region &amp; Plant Office
                                     </div>
-                                    <div className="mt-1 text-sm font-semibold text-[#102B46]">
+                                    <div className="mt-1 text-sm font-semibold text-white">
                                         {SITE_CONFIG.contact.regionLabel}
                                     </div>
-                                    <div className="mt-0.5 text-xs text-[#617182]">{SITE_CONFIG.contact.address}</div>
+                                    <div className="mt-0.5 text-xs text-[#A6A6A6]">{SITE_CONFIG.contact.address}</div>
                                 </div>
                             </div>
 
-                            <div className="flex items-start gap-4 rounded-2xl border border-[#102B46]/10 bg-white p-5 shadow-sm">
-                                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#F07828]" />
+                            <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-[#111111]/80 p-5">
+                                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#E87524]" />
                                 <div>
-                                    <div className="text-xs font-bold uppercase tracking-wider text-[#1769AA]">Phone</div>
-                                    <div className="mt-1 text-sm font-medium text-[#425466]">
+                                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#E87524]">
+                                        Phone
+                                    </div>
+                                    <div className="mt-1 text-sm font-medium text-[#d4d4d4]">
                                         {SITE_CONFIG.contact.phone}
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="flex items-start gap-4 rounded-2xl border border-[#102B46]/10 bg-white p-5 shadow-sm">
-                                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#F07828]" />
+                            <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-[#111111]/80 p-5">
+                                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#E87524]" />
                                 <div>
-                                    <div className="text-xs font-bold uppercase tracking-wider text-[#1769AA]">Email</div>
-                                    <div className="mt-1 text-sm font-medium text-[#425466]">
+                                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#E87524]">
+                                        Email
+                                    </div>
+                                    <div className="mt-1 text-sm font-medium text-[#d4d4d4]">
                                         {SITE_CONFIG.contact.email}
                                     </div>
                                 </div>
@@ -99,20 +107,21 @@ export function ContactSection() {
 
                     {/* Right: Validated Enquiry Form */}
                     <div className="lg:col-span-7">
-                        <div className="rounded-3xl border border-[#102B46]/12 bg-white p-7 shadow-[0_24px_65px_rgba(16,43,70,0.1)] sm:p-10">
+                        <div className="rounded-3xl border border-white/10 bg-[#F5F5F2] p-7 text-[#111111] shadow-2xl sm:p-10">
                             {submitted ? (
                                 <div className="flex flex-col items-center py-12 text-center">
-                                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#1769AA]/12 text-[#1769AA]">
+                                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E87524]/15 text-[#E87524]">
                                         <CheckCircle2 className="h-9 w-9" />
                                     </div>
-                                    <h3 className="mt-5 font-display text-2xl font-extrabold text-[#102B46]">
-                                        Enquiry Captured Successfully
+                                    <h3 className="mt-5 font-display text-2xl font-extrabold text-[#111111]">
+                                        Enquiry Ready for Submission
                                     </h3>
-                                    <p className="mt-2 max-w-md text-sm leading-relaxed text-[#4f6070]">
-                                        Thank you, <span className="font-bold text-[#102B46]">{form.fullName}</span>. Your
-                                        enquiry for <span className="font-bold text-[#F07828]">{form.product}</span> at{' '}
-                                        <span className="font-bold text-[#102B46]">{form.location}</span> is ready to route to
-                                        your configured PRV Spun Pipe backend endpoint.
+                                    <p className="mt-2 max-w-md text-sm leading-relaxed text-[#4b4b4b]">
+                                        Thank you, <span className="font-bold text-[#111111]">{form.fullName}</span>.
+                                        Your enquiry for <span className="font-bold text-[#E87524]">{form.product}</span>{' '}
+                                        at <span className="font-bold text-[#111111]">{form.location}</span> has been
+                                        validated and is ready to connect to your configured PRV Spun Pipe backend
+                                        endpoint.
                                     </p>
                                     <button
                                         type="button"
@@ -120,7 +129,7 @@ export function ContactSection() {
                                             setSubmitted(false);
                                             setForm(INITIAL_FORM);
                                         }}
-                                        className="mt-7 rounded-full bg-[#102B46] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#F07828]"
+                                        className="mt-7 rounded-full bg-[#111111] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#E87524]"
                                     >
                                         Submit Another Enquiry
                                     </button>
@@ -128,7 +137,7 @@ export function ContactSection() {
                             ) : (
                                 <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <div>
-                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#102B46]">
+                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#111111]">
                                             Full Name *
                                         </label>
                                         <input
@@ -136,13 +145,13 @@ export function ContactSection() {
                                             value={form.fullName}
                                             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                                             placeholder="Your full name"
-                                            className="w-full rounded-xl border border-[#102B46]/18 bg-[#F7F8FA] px-4 py-3 text-sm text-[#102B46] outline-none transition focus:border-[#1769AA] focus:bg-white"
+                                            className="w-full rounded-xl border border-[#111111]/15 bg-white px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#E87524]"
                                         />
                                         {errors.fullName && <p className="mt-1 text-xs text-red-600">{errors.fullName}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#102B46]">
+                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#111111]">
                                             Company Name
                                         </label>
                                         <input
@@ -150,26 +159,12 @@ export function ContactSection() {
                                             value={form.companyName}
                                             onChange={(e) => setForm({ ...form, companyName: e.target.value })}
                                             placeholder="Organisation or contractor name"
-                                            className="w-full rounded-xl border border-[#102B46]/18 bg-[#F7F8FA] px-4 py-3 text-sm text-[#102B46] outline-none transition focus:border-[#1769AA] focus:bg-white"
+                                            className="w-full rounded-xl border border-[#111111]/15 bg-white px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#E87524]"
                                         />
                                     </div>
 
                                     <div>
-                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#102B46]">
-                                            Phone Number *
-                                        </label>
-                                        <input
-                                            type="tel"
-                                            value={form.phone}
-                                            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                                            placeholder="Contact number"
-                                            className="w-full rounded-xl border border-[#102B46]/18 bg-[#F7F8FA] px-4 py-3 text-sm text-[#102B46] outline-none transition focus:border-[#1769AA] focus:bg-white"
-                                        />
-                                        {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
-                                    </div>
-
-                                    <div>
-                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#102B46]">
+                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#111111]">
                                             Email Address *
                                         </label>
                                         <input
@@ -177,19 +172,33 @@ export function ContactSection() {
                                             value={form.email}
                                             onChange={(e) => setForm({ ...form, email: e.target.value })}
                                             placeholder="name@company.com"
-                                            className="w-full rounded-xl border border-[#102B46]/18 bg-[#F7F8FA] px-4 py-3 text-sm text-[#102B46] outline-none transition focus:border-[#1769AA] focus:bg-white"
+                                            className="w-full rounded-xl border border-[#111111]/15 bg-white px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#E87524]"
                                         />
                                         {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#102B46]">
+                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#111111]">
+                                            Phone Number *
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            value={form.phone}
+                                            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                                            placeholder="Contact number"
+                                            className="w-full rounded-xl border border-[#111111]/15 bg-white px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#E87524]"
+                                        />
+                                        {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#111111]">
                                             Product Interested In
                                         </label>
                                         <select
                                             value={form.product}
                                             onChange={(e) => setForm({ ...form, product: e.target.value })}
-                                            className="w-full rounded-xl border border-[#102B46]/18 bg-[#F7F8FA] px-4 py-3 text-sm text-[#102B46] outline-none transition focus:border-[#1769AA] focus:bg-white"
+                                            className="w-full rounded-xl border border-[#111111]/15 bg-white px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#E87524]"
                                         >
                                             {PRODUCTS.map((p) => (
                                                 <option key={p.id} value={p.name}>
@@ -200,7 +209,7 @@ export function ContactSection() {
                                     </div>
 
                                     <div>
-                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#102B46]">
+                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#111111]">
                                             Project Location *
                                         </label>
                                         <input
@@ -208,21 +217,21 @@ export function ContactSection() {
                                             value={form.location}
                                             onChange={(e) => setForm({ ...form, location: e.target.value })}
                                             placeholder="District / State (TN, AP, KL, KA)"
-                                            className="w-full rounded-xl border border-[#102B46]/18 bg-[#F7F8FA] px-4 py-3 text-sm text-[#102B46] outline-none transition focus:border-[#1769AA] focus:bg-white"
+                                            className="w-full rounded-xl border border-[#111111]/15 bg-white px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#E87524]"
                                         />
                                         {errors.location && <p className="mt-1 text-xs text-red-600">{errors.location}</p>}
                                     </div>
 
                                     <div className="sm:col-span-2">
-                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#102B46]">
+                                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#111111]">
                                             Message *
                                         </label>
                                         <textarea
                                             rows={4}
                                             value={form.message}
                                             onChange={(e) => setForm({ ...form, message: e.target.value })}
-                                            placeholder="Specify required pipe diameters, quantities, load class, or delivery schedule..."
-                                            className="w-full rounded-xl border border-[#102B46]/18 bg-[#F7F8FA] px-4 py-3 text-sm text-[#102B46] outline-none transition focus:border-[#1769AA] focus:bg-white"
+                                            placeholder="Share your pipe requirements or infrastructure project details..."
+                                            className="w-full rounded-xl border border-[#111111]/15 bg-white px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#E87524]"
                                         />
                                         {errors.message && <p className="mt-1 text-xs text-red-600">{errors.message}</p>}
                                     </div>
@@ -231,10 +240,10 @@ export function ContactSection() {
                                         <button
                                             type="submit"
                                             data-magnetic="true"
-                                            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#102B46] via-[#1769AA] to-[#F07828] px-8 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[#F07828]/30 sm:w-auto"
+                                            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#E87524] px-8 py-4 text-sm font-extrabold uppercase tracking-wider text-white shadow-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f08336] sm:w-auto"
                                         >
                                             <Send className="h-4 w-4" />
-                                            <span>Send Project Enquiry</span>
+                                            <span>SUBMIT ENQUIRY</span>
                                         </button>
                                     </div>
                                 </form>

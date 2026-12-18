@@ -5,7 +5,7 @@ export function Footer() {
     const year = new Date().getFullYear();
 
     return (
-        <footer className="border-t border-white/10 bg-[#102B46] text-white">
+        <footer className="border-t border-white/10 bg-[#111111] text-white">
             <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
                 <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
                     {/* Brand Intro & Original PRV Logo */}
@@ -17,19 +17,20 @@ export function Footer() {
                         >
                             <img
                                 src={SITE_CONFIG.logoSrc}
-                                alt="PRV Spun Pipe - Strength that Lasts Generations"
+                                alt="PRV Spun Pipe"
                                 className="h-10 w-auto object-contain sm:h-12"
                             />
                         </a>
-                        <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#AEB8C2]">
-                            Trusted manufacturer and supplier of Concrete Drainage Pipes, Concrete Spun Pipes, Hume Pipes,
-                            RCC Pipes and Infrastructure Products with over 30 years of industry experience across South India.
+                        <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#A6A6A6]">
+                            Trusted manufacturer and supplier of Concrete Drainage Pipes, Concrete Spun Pipes, Hume
+                            Pipes, RCC Pipes and Infrastructure Products with over 30 years of industry experience
+                            across South India.
                         </p>
                     </div>
 
                     {/* Navigation */}
                     <div className="lg:col-span-2">
-                        <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-[#E8B64B]">
+                        <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
                             Navigation
                         </h4>
                         <ul className="mt-4 space-y-2.5">
@@ -37,7 +38,7 @@ export function Footer() {
                                 <li key={link.href}>
                                     <a
                                         href={link.href}
-                                        className="text-sm text-[#AEB8C2] transition-colors hover:text-[#F07828]"
+                                        className="text-sm text-[#A6A6A6] transition-colors hover:text-[#E87524]"
                                     >
                                         {link.label}
                                     </a>
@@ -46,17 +47,17 @@ export function Footer() {
                         </ul>
                     </div>
 
-                    {/* Products */}
+                    {/* Product Categories */}
                     <div className="lg:col-span-3">
-                        <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-[#E8B64B]">
-                            Precast Products
+                        <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
+                            Product Categories
                         </h4>
                         <ul className="mt-4 space-y-2.5">
                             {PRODUCTS.map((p) => (
                                 <li key={p.id}>
                                     <a
                                         href="#products"
-                                        className="text-sm text-[#AEB8C2] transition-colors hover:text-[#F07828]"
+                                        className="text-sm text-[#A6A6A6] transition-colors hover:text-[#E87524]"
                                     >
                                         {p.name}
                                     </a>
@@ -65,12 +66,12 @@ export function Footer() {
                         </ul>
                     </div>
 
-                    {/* Configurable Contact & Social */}
+                    {/* Contact Placeholders & Social */}
                     <div className="lg:col-span-3">
-                        <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-[#E8B64B]">
+                        <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
                             Contact &amp; Coverage
                         </h4>
-                        <div className="mt-4 space-y-2.5 text-sm text-[#AEB8C2]">
+                        <div className="mt-4 space-y-2.5 text-sm text-[#A6A6A6]">
                             <p className="font-semibold text-white">{SITE_CONFIG.contact.regionLabel}</p>
                             <p>{SITE_CONFIG.contact.address}</p>
                             <p>{SITE_CONFIG.contact.phone}</p>
@@ -81,7 +82,7 @@ export function Footer() {
                                 <a
                                     key={s.label}
                                     href={s.href}
-                                    className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-[#F7F8FA] transition hover:border-[#F07828] hover:text-[#F07828]"
+                                    className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-[#E87524] hover:text-[#E87524]"
                                 >
                                     {s.label}
                                 </a>
@@ -90,9 +91,11 @@ export function Footer() {
                     </div>
                 </div>
 
-                <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#AEB8C2] sm:flex-row">
+                <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#A6A6A6] sm:flex-row">
                     <p>© {year} PRV Spun Pipe. All rights reserved.</p>
-                    <p>Strength that Lasts Generations · Tamil Nadu · Andhra Pradesh · Kerala · Karnataka</p>
+                    <p className="font-mono font-semibold uppercase tracking-wider text-white/90">
+                        PRV SPUN PIPE – ENGINEERING STRENGTH FOR TOMORROW.
+                    </p>
                 </div>
             </div>
         </footer>

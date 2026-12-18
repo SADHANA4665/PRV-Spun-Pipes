@@ -18,7 +18,8 @@ export function DetailedRCCPipe({
     axis = 'z',
     type = 'normal', // 'normal' | 'spigot' | 'interlocking'
     cutAngle = Math.PI * 2,
-    tint = '#d2d8de',
+    tint = '#b9c0c6',
+    boreTint = '#8e969e',
     repeat = [3, 2],
     position = [0, 0, 0],
     rotation = [0, 0, 0],
@@ -28,7 +29,7 @@ export function DetailedRCCPipe({
             getConcreteMaterial({
                 repeat,
                 tint,
-                roughness: 0.85,
+                roughness: 0.88,
                 side: cutAngle < Math.PI * 2 ? THREE.DoubleSide : THREE.FrontSide,
             }),
         [repeat, tint, cutAngle]
@@ -38,10 +39,10 @@ export function DetailedRCCPipe({
         () =>
             getConcreteBoreMaterial({
                 repeat,
-                tint: '#bcc4cc',
+                tint: boreTint,
                 side: THREE.DoubleSide,
             }),
-        [repeat]
+        [repeat, boreTint]
     );
 
     const gasketMat = useMemo(
@@ -143,7 +144,7 @@ export function DetailedRCCPipe({
                         rotation={[Math.PI / 2, 0, 0]}
                         material={gasketMat}
                     >
-                        <torusGeometry args={[radius - wall * 0.21, 0.018, 12, 56, cutAngle]} />
+                        <torusGeometry args={[radius - wall * 0.21, 0.015, 12, 56, cutAngle]} />
                     </mesh>
                 )}
             </group>
@@ -155,7 +156,7 @@ export function DetailedRCCPipe({
  * Product 04: Collar Joint Pipes — Twin RCC pipe ends joined via a heavy precast concrete collar sleeve
  */
 function CollarJointPipeModel() {
-    const collarMat = useMemo(() => getConcreteMaterial({ repeat: [2, 1], tint: '#d8dee4' }), []);
+    const collarMat = useMemo(() => getConcreteMaterial({ repeat: [2, 1], tint: '#c0c7cd' }), []);
     const gasketMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#242a30', roughness: 0.8 }), []);
 
     const collarGeo = useMemo(() => {
@@ -369,13 +370,13 @@ export function Product3DModel({ productId }) {
         case 'spigot-socket-pipes':
             return (
                 <group rotation={[0.1, -0.6, 0]}>
-                    <DetailedRCCPipe radius={0.7} length={2.5} wall={0.15} axis="x" type="spigot" tint="#d7dde2" />
+                    <DetailedRCCPipe radius={0.7} length={2.5} wall={0.15} axis="x" type="spigot" tint="#bfc6cc" />
                 </group>
             );
         case 'interlocking-pipes':
             return (
                 <group rotation={[0.1, -0.6, 0]}>
-                    <DetailedRCCPipe radius={0.73} length={2.45} wall={0.16} axis="x" type="interlocking" tint="#ced5dc" />
+                    <DetailedRCCPipe radius={0.73} length={2.45} wall={0.16} axis="x" type="interlocking" tint="#b5bcc3" />
                 </group>
             );
         case 'collar-joint-pipes':

@@ -4,17 +4,17 @@ export default {
     theme: {
         extend: {
             colors: {
+                dark: '#111111',
+                charcoal: '#202020',
+                orange: '#E87524',
+                concrete: '#A6A6A6',
+                offwhite: '#F5F5F2',
                 navy: '#102B46',
                 royal: '#1769AA',
-                orange: '#F07828',
-                gold: '#E8B64B',
-                concrete: '#AEB8C2',
-                offwhite: '#F7F8FA',
-                charcoal: '#171C22',
             },
             fontFamily: {
                 display: ['Sora', 'Space Grotesk', 'sans-serif'],
-                sans: ['Manrope', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                sans: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
                 mono: ['Space Grotesk', 'monospace'],
             },
         },

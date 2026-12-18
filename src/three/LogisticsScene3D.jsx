@@ -4,19 +4,26 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { FlatbedPipeTruck } from './components/IndustrialVehicles';
 import { ProceduralEnvironment } from './components/ProceduralEnvironment';
-import { getAsphaltMaterial, getSafetyGearMaterials, getSteelPlateMaterial } from './materials';
+import { getAsphaltMaterial, getBarkMaterial, getGrassMaterial, getSafetyGearMaterials, getSteelPlateMaterial } from './materials';
 import { AssetErrorBoundary } from '../components/AssetErrorBoundary';
 
-function RoadsideTree({ position = [0, 0, 0], scale = 1 }) {
-    const trunkMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6b4e37', roughness: 0.92 }), []);
-    const leafMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4d7d42', roughness: 0.84 }), []);
+function CorridorTree({ position = [0, 0, 0], scale = 1 }) {
+    const barkMat = useMemo(() => getBarkMaterial([1, 2]), []);
+    const leafMat = useMemo(() => getGrassMaterial([2, 2], '#5d7c49'), []);
+    const leafMatB = useMemo(() => getGrassMaterial([2, 2], '#4b683c'), []);
     return (
         <group position={position} scale={scale}>
-            <mesh position={[0, 1.3, 0]} material={trunkMat} castShadow>
-                <cylinderGeometry args={[0.14, 0.22, 2.6, 8]} />
+            <mesh position={[0, 1.4, 0]} material={barkMat} castShadow>
+                <cylinderGeometry args={[0.14, 0.24, 2.8, 10]} />
             </mesh>
-            <mesh position={[0, 3.2, 0]} material={leafMat} castShadow>
-                <sphereGeometry args={[1.3, 14, 10]} />
+            <mesh position={[0, 3.4, 0]} material={leafMat} castShadow>
+                <dodecahedronGeometry args={[1.3, 2]} />
+            </mesh>
+            <mesh position={[0.7, 3.0, 0.35]} material={leafMatB} castShadow>
+                <dodecahedronGeometry args={[0.95, 2]} />
+            </mesh>
+            <mesh position={[-0.65, 3.05, -0.35]} material={leafMatB} castShadow>
+                <dodecahedronGeometry args={[0.95, 2]} />
             </mesh>
         </group>
     );
@@ -24,8 +31,8 @@ function RoadsideTree({ position = [0, 0, 0], scale = 1 }) {
 
 function LogisticsCorridor({ isMobile, reducedMotion }) {
     const asphaltMat = useMemo(() => getAsphaltMaterial([2, 24]), []);
-    const steelMat = useMemo(() => getSteelPlateMaterial([1, 1], '#86929e'), []);
-    const grassMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#588248', roughness: 0.95 }), []);
+    const steelMat = useMemo(() => getSteelPlateMaterial([1, 1], '#8c98a4'), []);
+    const grassMat = useMemo(() => getGrassMaterial([12, 6], '#8ca679'), []);
     const mats = useMemo(() => getSafetyGearMaterials(), []);
 
     return (
@@ -57,13 +64,13 @@ function LogisticsCorridor({ isMobile, reducedMotion }) {
             ))}
 
             {[-38, -22, -6, 10, 26, 42].map((x, idx) => (
-                <RoadsideTree key={x} position={[x, 0, -11.5]} scale={0.9 + (idx % 2) * 0.25} />
+                <CorridorTree key={x} position={[x, 0, -11.5]} scale={0.9 + (idx % 2) * 0.2} />
             ))}
 
             <FlatbedPipeTruck
                 position={[-10, 0, -2.8]}
                 rotationY={Math.PI / 2}
-                cabColor="#1b73b8"
+                cabColor="#1b5f9e"
                 moving={!reducedMotion}
                 speed={7.2}
                 patrolSpan={48}
@@ -74,7 +81,7 @@ function LogisticsCorridor({ isMobile, reducedMotion }) {
             <FlatbedPipeTruck
                 position={[18, 0, 2.8]}
                 rotationY={-Math.PI / 2}
-                cabColor="#173d63"
+                cabColor="#22354a"
                 moving={!reducedMotion}
                 speed={6.4}
                 patrolSpan={48}
@@ -87,7 +94,7 @@ function LogisticsCorridor({ isMobile, reducedMotion }) {
                 <FlatbedPipeTruck
                     position={[-36, 0, -2.8]}
                     rotationY={Math.PI / 2}
-                    cabColor="#F07828"
+                    cabColor="#E87524"
                     moving={!reducedMotion}
                     speed={7.2}
                     patrolSpan={48}
@@ -134,9 +141,9 @@ export function LogisticsScene3D({ isMobile, reducedMotion, inView = true }) {
                 }}
                 style={{ pointerEvents: 'none' }}
             >
-                <color attach="background" args={['#cde4f5']} />
-                <fog attach="fog" args={['#d8e9f6', 38, 110]} />
-                <Sky sunPosition={[30, 28, 16]} turbidity={3.2} />
+                <color attach="background" args={['#c8dff2']} />
+                <fog attach="fog" args={['#d4e5f3', 42, 115]} />
+                <Sky sunPosition={[32, 28, 16]} turbidity={3.0} />
                 <ProceduralEnvironment preset="daylight" intensity={0.95} />
                 <hemisphereLight args={['#eef6ff', '#64795c', 0.95]} />
                 <directionalLight position={[18, 26, 14]} intensity={2.25} color="#fff4df" castShadow />

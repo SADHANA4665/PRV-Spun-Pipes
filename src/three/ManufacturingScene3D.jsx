@@ -1,302 +1,104 @@
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { ContactShadows, OrbitControls } from '@react-three/drei';
 import { DetailedRCCPipe } from './components/ProductModels3D';
-import { RealisticWorker } from './components/RealisticWorkers';
 import { ProceduralEnvironment } from './components/ProceduralEnvironment';
-import { MANUFACTURING_STEPS } from '../data/siteData';
-import {
-    getCorrugatedShedMaterial,
-    getFactoryFloorMaterial,
-    getSafetyGearMaterials,
-    getSteelPlateMaterial,
-} from './materials';
+import { getSteelPlateMaterial } from './materials';
 import { AssetErrorBoundary } from '../components/AssetErrorBoundary';
 
-function SteelRebarCage({ radius = 0.72, length = 3.2, steelMat }) {
-    const rods = 14;
+function HelicalRebarAssembly({ radius = 0.72, length = 2.8, steelMat }) {
+    const rods = 16;
     return (
-        <group>
+        <group rotation={[0, 0, Math.PI / 2]}>
             {Array.from({ length: rods }).map((_, i) => {
                 const a = (i / rods) * Math.PI * 2;
                 return (
                     <mesh
                         key={i}
-                        position={[Math.cos(a) * radius, Math.sin(a) * radius, 0]}
-                        rotation={[Math.PI / 2, 0, 0]}
+                        position={[Math.cos(a) * radius, 0, Math.sin(a) * radius]}
                         material={steelMat}
                         castShadow
                     >
-                        <cylinderGeometry args={[0.022, 0.022, length, 6]} />
+                        <cylinderGeometry args={[0.016, 0.016, length, 8]} />
                     </mesh>
                 );
             })}
-            {Array.from({ length: 10 }).map((_, i) => (
-                <mesh key={i} position={[0, 0, -length / 2 + 0.16 + i * (length / 10)]} material={steelMat}>
-                    <torusGeometry args={[radius, 0.018, 6, 28]} />
+            {Array.from({ length: 12 }).map((_, i) => (
+                <mesh
+                    key={i}
+                    position={[0, -length / 2 + 0.14 + i * (length / 12), 0]}
+                    rotation={[Math.PI / 2, 0, 0]}
+                    material={steelMat}
+                >
+                    <torusGeometry args={[radius, 0.014, 8, 40]} />
                 </mesh>
             ))}
         </group>
     );
 }
 
-function ManufacturingFloor({ activeStep, isMobile, reducedMotion }) {
-    const mixerDrumRef = useRef();
-    const cageRef = useRef();
-    const spinPipeRef = useRef();
-    const hoistRef = useRef();
-    const scanRingRef = useRef();
-    const steamRefs = useRef([]);
-
-    const floorMat = useMemo(() => getFactoryFloorMaterial([16, 8]), []);
-    const shedMat = useMemo(() => getCorrugatedShedMaterial([10, 4], '#5b7288'), []);
-    const steelMat = useMemo(() => getSteelPlateMaterial([2, 2], '#84919e'), []);
-    const darkSteel = useMemo(() => getSteelPlateMaterial([1, 1], '#4d5966'), []);
-    const mats = useMemo(() => getSafetyGearMaterials(), []);
-
-    const sandMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#cfb88e', roughness: 0.96 }), []);
-    const aggMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#8f969e', roughness: 0.94 }), []);
-    const skylightMat = useMemo(
-        () => new THREE.MeshStandardMaterial({ color: '#eef6ff', emissive: '#cde6ff', emissiveIntensity: 0.85 }),
-        []
-    );
-    const steamMat = useMemo(
-        () =>
-            new THREE.MeshStandardMaterial({
-                color: '#eef5fc',
-                transparent: true,
-                opacity: 0.32,
-                depthWrite: false,
-            }),
-        []
-    );
+function PipeCutawayShowcase({ activeStep, reducedMotion }) {
+    const groupRef = useRef();
+    const steelMat = useMemo(() => getSteelPlateMaterial([2, 2], '#8e9aa6'), []);
 
     useFrame((state, delta) => {
-        if (reducedMotion) return;
-        const t = state.clock.elapsedTime;
-        const dt = Math.min(delta, 0.05);
-
-        if (mixerDrumRef.current) mixerDrumRef.current.rotation.z += dt * 1.4;
-        if (cageRef.current) cageRef.current.rotation.z += dt * 0.85;
-        if (spinPipeRef.current) spinPipeRef.current.rotation.z += dt * 4.5;
-        if (hoistRef.current) hoistRef.current.position.y = 3.25 + Math.sin(t * 0.9) * 0.35;
-        if (scanRingRef.current) scanRingRef.current.position.z = Math.sin(t * 1.3) * 1.35;
-
-        steamRefs.current.forEach((m, idx) => {
-            if (!m) return;
-            m.position.y += dt * 0.75;
-            if (m.position.y > 4.2) m.position.y = 1.2 + (idx % 3) * 0.3;
-        });
+        if (!groupRef.current || reducedMotion) return;
+        const speed = activeStep === 3 ? 0.65 : 0.25;
+        groupRef.current.rotation.y += Math.min(delta, 0.05) * speed;
+        groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 1.1) * 0.03;
     });
 
+    const showCage = activeStep === 2 || activeStep === 3;
+    const isCutaway = activeStep === 2 || activeStep === 4 || activeStep === 6;
+
     return (
-        <group>
-            {/* Bright Industrial Factory Floor & Back Cladding Wall with Skylights */}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={floorMat} receiveShadow>
-                <planeGeometry args={[64, 28]} />
-            </mesh>
-            <mesh position={[0, 6.5, -8.5]} material={shedMat} receiveShadow>
-                <boxGeometry args={[64, 13, 0.5]} />
-            </mesh>
-            {[-18, -9, 0, 9, 18].map((x) => (
-                <mesh key={x} position={[x, 8.6, -8.15]} material={skylightMat}>
-                    <planeGeometry args={[5.5, 2.2]} />
-                </mesh>
-            ))}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 3.6]} material={mats.yellowHelmet}>
-                <planeGeometry args={[52, 0.18]} />
-            </mesh>
-
-            {/* STATION 1: Raw Material Preparation */}
-            <group position={[-18, 0, 0]}>
-                <mesh position={[-1.4, 1.0, -1.2]} material={sandMat} castShadow>
-                    <coneGeometry args={[1.6, 2.0, 18]} />
-                </mesh>
-                <mesh position={[1.3, 1.15, -1.0]} material={aggMat} castShadow>
-                    <coneGeometry args={[1.7, 2.3, 18]} />
-                </mesh>
-                <mesh position={[0, 3.2, 0.6]} material={mats.royalBluePaint} castShadow>
-                    <boxGeometry args={[2.8, 1.8, 2.2]} />
-                </mesh>
-                <mesh position={[0, 1.5, 0.6]} material={steelMat}>
-                    <boxGeometry args={[2.4, 1.8, 1.8]} />
-                </mesh>
-            </group>
-
-            {/* STATION 2: Concrete Mixing */}
-            <group position={[-12, 0, 0]}>
-                <mesh position={[-1.3, 1.35, 0]} material={darkSteel} castShadow>
-                    <boxGeometry args={[0.35, 2.7, 1.8]} />
-                </mesh>
-                <mesh position={[1.3, 1.35, 0]} material={darkSteel} castShadow>
-                    <boxGeometry args={[0.35, 2.7, 1.8]} />
-                </mesh>
-                <group ref={mixerDrumRef} position={[0, 2.2, 0]} rotation={[0.45, 0, 0]}>
-                    <mesh material={mats.royalBluePaint} castShadow>
-                        <cylinderGeometry args={[1.15, 1.45, 2.6, 24]} />
-                    </mesh>
-                    <mesh position={[0, 0, 0]} material={mats.orangeVest}>
-                        <torusGeometry args={[1.35, 0.08, 8, 24]} />
-                    </mesh>
-                </group>
-            </group>
-
-            {/* STATION 3: Reinforcement Steel Cage Preparation */}
-            <group position={[-6, 0, 0]}>
-                <mesh position={[0, 0.55, 0]} material={darkSteel} castShadow>
-                    <boxGeometry args={[2.2, 1.1, 3.6]} />
-                </mesh>
-                <group ref={cageRef} position={[0, 1.85, 0]}>
-                    <SteelRebarCage radius={0.72} length={3.2} steelMat={steelMat} />
-                </group>
-            </group>
-
-            {/* STATION 4: Centrifugal Pipe Spinning & Moulding */}
-            <group position={[0, 0, 0]}>
-                <mesh position={[0, 0.45, 0]} material={darkSteel} castShadow>
-                    <boxGeometry args={[2.8, 0.9, 4.0]} />
-                </mesh>
-                {[-0.85, 0.85].map((x) => (
-                    <mesh key={x} position={[x, 0.98, 0]} rotation={[Math.PI / 2, 0, 0]} material={steelMat}>
-                        <cylinderGeometry args={[0.16, 0.16, 3.8, 14]} />
-                    </mesh>
-                ))}
-                <group ref={spinPipeRef} position={[0, 1.82, 0]}>
-                    <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.navyPaint} castShadow>
-                        <cylinderGeometry args={[0.92, 0.92, 3.4, 28, 1, true]} />
-                    </mesh>
-                    {[-1.2, 0, 1.2].map((z) => (
-                        <mesh key={z} position={[0, 0, z]} material={mats.gantryYellow}>
-                            <torusGeometry args={[0.95, 0.06, 8, 28]} />
-                        </mesh>
-                    ))}
-                    <DetailedRCCPipe radius={0.82} length={3.5} wall={0.16} axis="z" type="normal" />
-                </group>
-                <mesh position={[2.0, 1.0, 1.1]} material={mats.royalBluePaint} castShadow>
-                    <boxGeometry args={[0.7, 1.4, 0.6]} />
-                </mesh>
-            </group>
-
-            {/* STATION 5: Steam Curing */}
-            <group position={[6, 0, 0]}>
-                <DetailedRCCPipe radius={0.62} length={3.3} wall={0.13} axis="z" type="spigot" position={[-0.75, 0.72, 0]} />
-                <DetailedRCCPipe radius={0.62} length={3.3} wall={0.13} axis="z" type="spigot" position={[0.75, 0.72, 0]} />
-                <DetailedRCCPipe radius={0.62} length={3.3} wall={0.13} axis="z" type="spigot" position={[0, 1.82, 0]} />
-                {!isMobile &&
-                    Array.from({ length: 8 }).map((_, i) => (
-                        <mesh
-                            key={i}
-                            ref={(el) => {
-                                steamRefs.current[i] = el;
-                            }}
-                            position={[-1.0 + (i % 4) * 0.65, 1.4 + (i % 3) * 0.5, -1.0 + Math.floor(i / 4) * 1.8]}
-                            material={steamMat}
-                        >
-                            <sphereGeometry args={[0.38, 10, 8]} />
-                        </mesh>
-                    ))}
-            </group>
-
-            {/* STATION 6: Demoulding */}
-            <group position={[12, 0, 0]}>
-                {[-1.7, 1.7].map((x) => (
-                    <mesh key={x} position={[x, 2.5, 0]} material={mats.gantryYellow} castShadow>
-                        <boxGeometry args={[0.25, 5.0, 0.25]} />
-                    </mesh>
-                ))}
-                <mesh position={[0, 5.0, 0]} material={mats.gantryYellow} castShadow>
-                    <boxGeometry args={[4.0, 0.35, 0.35]} />
-                </mesh>
-                <group ref={hoistRef} position={[0, 3.25, 0]}>
-                    <mesh position={[0, 0.95, 0]} material={steelMat}>
-                        <cylinderGeometry args={[0.04, 0.04, 1.9, 8]} />
-                    </mesh>
-                    <mesh position={[0, 0.05, 0]} material={mats.orangeVest}>
-                        <boxGeometry args={[2.0, 0.16, 0.25]} />
-                    </mesh>
-                    <DetailedRCCPipe radius={0.78} length={3.3} wall={0.16} axis="z" type="spigot" position={[0, -0.95, 0]} />
-                </group>
-            </group>
-
-            {/* STATION 7: Quality Inspection */}
-            <group position={[18, 0, 0]}>
-                <DetailedRCCPipe radius={0.85} length={3.4} wall={0.18} axis="z" type="spigot" position={[0, 0.95, 0]} />
-                <mesh ref={scanRingRef} position={[0, 0.95, 0]} material={mats.orangeVest}>
-                    <torusGeometry args={[1.05, 0.032, 8, 36]} />
-                </mesh>
-            </group>
-
-            {/* PPE-equipped Engineers & Operators */}
-            <RealisticWorker position={[-13.8, 0, 2.1]} rotationY={0.4} mode="inspect" helmetColor="yellow" vestColor="#F07828" />
-            <RealisticWorker position={[-4.2, 0, 2.2]} rotationY={-0.6} mode="guide" helmetColor="yellow" vestColor="#E8B64B" phase={0.7} />
-            <RealisticWorker position={[2.2, 0, 2.0]} rotationY={-0.9} mode="inspect" helmetColor="white" vestColor="#F07828" phase={1.3} />
-            <RealisticWorker position={[14.2, 0, 2.1]} rotationY={-0.7} mode="guide" helmetColor="yellow" vestColor="#F07828" phase={2.1} />
-            <RealisticWorker position={[19.8, 0, 1.8]} rotationY={-1.1} mode="inspect" helmetColor="white" vestColor="#E8B64B" phase={0.3} />
-
-            {/* Active station highlight floor marker */}
-            <mesh
-                rotation={[-Math.PI / 2, 0, 0]}
-                position={[MANUFACTURING_STEPS[activeStep].cameraTarget[0], 0.02, 0]}
-            >
-                <ringGeometry args={[2.3, 2.55, 36]} />
-                <meshBasicMaterial color="#F07828" transparent opacity={0.85} />
-            </mesh>
+        <group ref={groupRef} rotation={[0.14, -0.55, 0]}>
+            <DetailedRCCPipe
+                radius={0.88}
+                length={3.0}
+                wall={0.18}
+                axis="x"
+                type="spigot"
+                cutAngle={isCutaway ? Math.PI * 1.45 : Math.PI * 2}
+                tint="#b9c0c6"
+                boreTint="#8e969e"
+                repeat={[3, 2]}
+            />
+            {showCage && <HelicalRebarAssembly radius={0.78} length={2.6} steelMat={steelMat} />}
         </group>
     );
 }
 
-function ManufacturingCameraRig({ activeStep, reducedMotion }) {
-    const { camera } = useThree();
-    const lookTarget = useRef(new THREE.Vector3(-18, 2.2, 0));
-    const desiredPos = useMemo(() => new THREE.Vector3(), []);
-    const desiredLook = useMemo(() => new THREE.Vector3(), []);
-
-    useFrame((_, delta) => {
-        const step = MANUFACTURING_STEPS[activeStep] || MANUFACTURING_STEPS[0];
-        desiredPos.set(...step.cameraPos);
-        desiredLook.set(...step.cameraTarget);
-        const k = reducedMotion ? 1 : 1 - Math.exp(-4.5 * Math.min(delta, 0.05));
-        camera.position.lerp(desiredPos, k);
-        lookTarget.current.lerp(desiredLook, k);
-        camera.lookAt(lookTarget.current);
-    });
-
-    return null;
-}
-
+/**
+ * Photorealistic Studio Inspection Stage for Manufacturing Process
+ * Uses real Poly Haven brushed_concrete & metal_plate PBR maps + studio_light.hdr
+ */
 export function ManufacturingScene3D({ activeStep, isMobile, reducedMotion, inView = true }) {
     return (
         <AssetErrorBoundary>
             <Canvas
                 shadows
                 frameloop={inView ? 'always' : 'demand'}
-                dpr={isMobile ? [1, 1.25] : [1, 1.6]}
-                camera={{ position: [-16, 4.2, 8], fov: isMobile ? 54 : 44, near: 0.2, far: 120 }}
+                dpr={isMobile ? [1, 1.25] : [1, 1.65]}
+                camera={{ position: [2.8, 1.35, 3.8], fov: 36, near: 0.1, far: 50 }}
                 gl={{
                     antialias: !isMobile,
+                    alpha: true,
                     toneMapping: THREE.ACESFilmicToneMapping,
                     toneMappingExposure: 1.15,
                     outputColorSpace: THREE.SRGBColorSpace,
                 }}
-                style={{ pointerEvents: 'none' }}
             >
-                <color attach="background" args={['#26384b']} />
-                <fog attach="fog" args={['#26384b', 26, 68]} />
+                <ambientLight intensity={0.65} />
+                <hemisphereLight args={['#eef6ff', '#5e656c', 0.85]} />
+                <directionalLight position={[5, 7, 5]} intensity={2.1} color="#fff6e8" castShadow />
+                <directionalLight position={[-4, 3, -4]} intensity={0.9} color="#b2d8f8" />
                 <ProceduralEnvironment preset="studio" intensity={1.0} />
 
-                <hemisphereLight args={['#eef6ff', '#5e6b78', 0.95]} />
-                <directionalLight
-                    position={[12, 18, 14]}
-                    intensity={2.2}
-                    color="#fff4e2"
-                    castShadow
-                    shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
-                />
-                <pointLight position={[-6, 4.5, 4]} intensity={16} distance={22} color="#ffd08a" />
-                <pointLight position={[18, 4.5, 4]} intensity={16} distance={22} color="#96d0ff" />
-
-                <ManufacturingFloor activeStep={activeStep} isMobile={isMobile} reducedMotion={reducedMotion} />
-                <ManufacturingCameraRig activeStep={activeStep} reducedMotion={reducedMotion} />
+                <PipeCutawayShowcase activeStep={activeStep} reducedMotion={reducedMotion} />
+                <ContactShadows frames={1} position={[0, -0.95, 0]} opacity={0.48} scale={7} blur={2.4} />
+                <OrbitControls enableZoom={false} enablePan={false} enableDamping dampingFactor={0.08} />
             </Canvas>
         </AssetErrorBoundary>
     );
