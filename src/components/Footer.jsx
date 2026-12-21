@@ -1,12 +1,39 @@
 import React from 'react';
 import { NAV_LINKS, PRODUCTS, SITE_CONFIG } from '../data/siteData';
+import { assetUrl } from '../utils/assetUrl';
 
 export function Footer() {
     const year = new Date().getFullYear();
 
     return (
-        <footer className="border-t border-white/10 bg-[#111111] text-white">
-            <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
+        <footer className="relative overflow-hidden border-t border-white/10 bg-[#0d0e11] text-white">
+            {/* Subtle RCC concrete texture & atmospheric rim-lit pipe bore visuals */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                style={{
+                    backgroundImage: `url(${assetUrl('assets/textures/concrete_diff.jpg')})`,
+                    backgroundSize: '420px 420px',
+                }}
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-32 -right-20 h-[420px] w-[420px] rounded-full border-[46px] border-[#A6A6A6]/12 shadow-[inset_0_0_80px_rgba(0,0,0,0.9),0_0_70px_rgba(232,117,36,0.12)]"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 right-44 h-[290px] w-[290px] rounded-full border-[32px] border-[#E87524]/10 shadow-[inset_0_0_60px_rgba(0,0,0,0.85)]"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-24 top-10 h-[300px] w-[300px] rounded-full border-[36px] border-white/[0.04] bg-[radial-gradient(circle,rgba(232,117,36,0.08)_0%,transparent_70%)]"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090a0c] via-[#111111]/75 to-transparent"
+            />
+
+            <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 sm:px-8">
                 <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
                     {/* Brand Intro & Original PRV Logo */}
                     <div className="lg:col-span-4">

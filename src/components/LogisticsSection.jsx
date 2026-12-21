@@ -1,13 +1,41 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Truck } from 'lucide-react';
-import { LogisticsScene3D } from '../three/LogisticsScene3D';
-import { useInView } from '../hooks/useInView';
-import { isWebGLSupported } from '../utils/webglSupport';
-import { assetUrl } from '../utils/assetUrl';
+import { SITE_CONFIG } from '../data/siteData';
 
-export function LogisticsSection({ isMobile, reducedMotion }) {
-    const [sectionRef, inView] = useInView('250px 0px');
-    const webglReady = isWebGLSupported();
+gsap.registerPlugin(ScrollTrigger);
+
+export function LogisticsSection({ reducedMotion }) {
+    const sectionRef = useRef(null);
+    const pipeBgRef = useRef(null);
+    const videoRef = useRef(null);
+    const [videoFailed, setVideoFailed] = useState(false);
+
+    useEffect(() => {
+        if (videoRef.current) {
+            videoRef.current.play().catch(() => {
+                // Silent autoplay fallback
+            });
+        }
+    }, []);
+
+    useEffect(() => {
+        if (reducedMotion || !sectionRef.current || !pipeBgRef.current) return;
+        const ctx = gsap.context(() => {
+            gsap.to(pipeBgRef.current, {
+                xPercent: -9,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: sectionRef.current,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true,
+                },
+            });
+        }, sectionRef);
+        return () => ctx.revert();
+    }, [reducedMotion]);
 
     return (
         <section
@@ -15,9 +43,25 @@ export function LogisticsSection({ isMobile, reducedMotion }) {
             ref={sectionRef}
             className="relative overflow-hidden bg-[#F5F5F2] py-24 text-[#111111] sm:py-32"
         >
-            <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            {/* Subtle animated RCC concrete pipe silhouettes in background */}
+            <div
+                ref={pipeBgRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-16 bottom-12 z-0 flex gap-12 opacity-[0.1]"
+            >
+                {[0, 1, 2].map((i) => (
+                    <div
+                        key={i}
+                        className="relative h-56 w-56 rounded-full border-[24px] border-[#8b9096] shadow-[inset_0_0_32px_rgba(17,17,17,0.3)] sm:h-64 sm:w-64"
+                    >
+                        <div className="absolute inset-5 rounded-full border border-[#E87524]/30" />
+                    </div>
+                ))}
+            </div>
+
+            <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
                 <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-                    {/* Editorial Copy */}
+                    {/* Editorial Copy (Preserved) */}
                     <div className="lg:col-span-5">
                         <span className="inline-flex items-center gap-2 rounded-full border border-[#111111]/12 bg-white px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#E87524] shadow-sm">
                             <Truck className="h-3.5 w-3.5" />
@@ -51,18 +95,31 @@ export function LogisticsSection({ isMobile, reducedMotion }) {
                         </div>
                     </div>
 
-                    {/* Highway Transport Stage */}
-                    <div className="relative h-[380px] overflow-hidden rounded-3xl border border-[#111111]/15 bg-[#c8dff2] shadow-[0_24px_70px_rgba(17,17,17,0.16)] sm:h-[460px] lg:col-span-7">
-                        {webglReady ? (
-                            <LogisticsScene3D isMobile={isMobile} reducedMotion={reducedMotion} inView={inView} />
-                        ) : (
-                            <img
-                                src={assetUrl('assets/images/infra-highway.jpg')}
-                                alt="PRV Spun Pipe highway logistics supply"
-                                className="h-full w-full object-cover"
-                            />
-                        )}
-                        <div className="glass-dark pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl px-5 py-3.5 text-white">
+                    {/* Right-Side Visual Area: Uploaded Logistics Video Only (Unaltered Colours & Full Proportions) */}
+                    <div className="relative overflow-hidden rounded-3xl border border-[#111111]/15 bg-[#16181c] shadow-[0_24px_70px_rgba(17,17,17,0.16)] lg:col-span-7">
+                        <div className="relative aspect-video w-full bg-[#16181c]">
+                            {!videoFailed ? (
+                                <video
+                                    ref={videoRef}
+                                    src={SITE_CONFIG.logisticsVideoSrc}
+                                    poster={SITE_CONFIG.logisticsPosterSrc}
+                                    autoPlay
+                                    muted
+                                    loop
+                                    playsInline
+                                    preload="metadata"
+                                    onError={() => setVideoFailed(true)}
+                                    className="h-full w-full object-contain"
+                                />
+                            ) : (
+                                <img
+                                    src={SITE_CONFIG.logisticsPosterSrc}
+                                    alt="PRV Spun Pipe factory loading and highway logistics supply"
+                                    className="h-full w-full object-contain"
+                                />
+                            )}
+                        </div>
+                        <div className="glass-dark pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-2xl px-4 py-3 text-white sm:bottom-4 sm:left-4 sm:right-4 sm:px-5">
                             <div>
                                 <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#E87524]">
                                     Regional Concrete Pipe Delivery

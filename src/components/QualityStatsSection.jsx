@@ -40,6 +40,8 @@ const STATES = [
 
 export function QualityStatsSection({ reducedMotion }) {
     const sectionRef = useRef(null);
+    const pipeRowARef = useRef(null);
+    const pipeRowBRef = useRef(null);
     const [activeState, setActiveState] = useState(0);
 
     useEffect(() => {
@@ -59,6 +61,45 @@ export function QualityStatsSection({ reducedMotion }) {
         }
 
         const ctx = gsap.context(() => {
+            if (pipeRowARef.current) {
+                gsap.to(pipeRowARef.current, {
+                    xPercent: -9,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: true,
+                    },
+                });
+            }
+            if (pipeRowBRef.current) {
+                gsap.to(pipeRowBRef.current, {
+                    xPercent: 9,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: true,
+                    },
+                });
+            }
+
+            gsap.from('.stat-card-reveal', {
+                y: 28,
+                opacity: 0,
+                duration: 0.75,
+                stagger: 0.1,
+                ease: 'power3.out',
+                clearProps: 'transform',
+                scrollTrigger: {
+                    trigger: '.stats-grid-wrap',
+                    start: 'top 84%',
+                    once: true,
+                },
+            });
+
             gsap.utils.toArray('.stat-counter').forEach((el) => {
                 const target = Number(el.dataset.target);
                 const suffix = el.dataset.suffix || '';
@@ -88,14 +129,46 @@ export function QualityStatsSection({ reducedMotion }) {
             ref={sectionRef}
             className="relative overflow-hidden bg-[#111111] py-24 text-white sm:py-32"
         >
-            {/* Subtle close-up concrete surface texture backdrop */}
+            {/* Balanced charcoal concrete lighting + subtle RCC pipe parallax silhouettes */}
             <div
-                className="pointer-events-none absolute inset-0 opacity-[0.07]"
+                className="pointer-events-none absolute inset-0 opacity-[0.09]"
                 style={{
                     backgroundImage: `url(${assetUrl('assets/textures/concrete_diff.jpg')})`,
                     backgroundSize: '420px 420px',
                 }}
             />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,rgba(232,117,36,0.12),transparent_48%),radial-gradient(circle_at_82%_62%,rgba(166,166,166,0.12),transparent_52%)]"
+            />
+            <div
+                ref={pipeRowARef}
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-16 top-16 flex gap-12 opacity-[0.14]"
+            >
+                {[0, 1, 2, 3].map((i) => (
+                    <div
+                        key={i}
+                        className="relative h-56 w-56 rounded-full border-[26px] border-[#A6A6A6]/60 shadow-[inset_0_0_45px_rgba(0,0,0,0.8),0_0_45px_rgba(232,117,36,0.15)] sm:h-72 sm:w-72"
+                    >
+                        <div className="absolute inset-5 rounded-full border border-white/15" />
+                    </div>
+                ))}
+            </div>
+            <div
+                ref={pipeRowBRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-20 bottom-44 flex gap-12 opacity-[0.14]"
+            >
+                {[0, 1, 2, 3].map((i) => (
+                    <div
+                        key={i}
+                        className="relative h-52 w-52 rounded-full border-[24px] border-[#A6A6A6]/55 shadow-[inset_0_0_45px_rgba(0,0,0,0.8),0_0_40px_rgba(232,117,36,0.14)] sm:h-64 sm:w-64"
+                    >
+                        <div className="absolute inset-5 rounded-full border border-[#E87524]/25" />
+                    </div>
+                ))}
+            </div>
 
             <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
                 {/* Quality & Bureau Veritas Certification Block */}
@@ -145,13 +218,20 @@ export function QualityStatsSection({ reducedMotion }) {
                                 concrete drainage pipes, spun pipes, Hume pipes, and precast infrastructure products.
                             </p>
 
-                            <div className="mt-6 rounded-2xl border border-dashed border-white/25 bg-[#111111]/60 p-5 text-center">
+                            <div className="relative mt-6 rounded-2xl border border-dashed border-[#E87524]/45 bg-[#15171b]/80 p-6 text-center shadow-inner">
+                                <span className="absolute left-3 top-3 h-3 w-3 border-l-2 border-t-2 border-[#E87524]/70" />
+                                <span className="absolute right-3 top-3 h-3 w-3 border-r-2 border-t-2 border-[#E87524]/70" />
+                                <span className="absolute bottom-3 left-3 h-3 w-3 border-b-2 border-l-2 border-[#E87524]/70" />
+                                <span className="absolute bottom-3 right-3 h-3 w-3 border-b-2 border-r-2 border-[#E87524]/70" />
+                                <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[#E87524]">
+                                    <Award className="h-5 w-5" />
+                                </div>
                                 <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#E87524]">
                                     Official Certification Display Area
                                 </div>
-                                <p className="mt-1.5 text-xs leading-relaxed text-[#A6A6A6]">
-                                    Reserved for official Bureau Veritas certification artwork when supplied by PRV Spun
-                                    Pipe.
+                                <p className="mt-1.5 text-xs leading-relaxed text-[#b8b8b8]">
+                                    Dedicated frame reserved for official Bureau Veritas certification artwork supplied
+                                    by PRV Spun Pipe.
                                 </p>
                             </div>
                         </div>
@@ -169,11 +249,11 @@ export function QualityStatsSection({ reducedMotion }) {
                         </h3>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="stats-grid-wrap grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {STATS.map((st) => (
                             <div
                                 key={st.label}
-                                className="group relative overflow-hidden rounded-3xl border border-white/12 bg-[#202020] p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#E87524]/60"
+                                className="stat-card-reveal group relative overflow-hidden rounded-3xl border border-white/12 bg-[#202020]/95 p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#E87524]/60"
                             >
                                 <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#E87524]/12 blur-xl transition-transform duration-500 group-hover:scale-150" />
                                 {st.value !== null ? (

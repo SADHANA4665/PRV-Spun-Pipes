@@ -113,14 +113,14 @@ export default function App() {
                 {/* SECTION 1: UPLOADED INDUSTRIAL VIDEO HERO */}
                 <CinematicHero reducedMotion={reducedMotion} onVideoReady={() => setHeroReady(true)} />
 
-                {/* SECTION 2: 7-STAGE CONTINUOUS HIGHWAY -> UNDERGROUND CUTAWAY -> RCC PIPE -> SURFACE RETURN */}
+                {/* SECTION 2: 6-STAGE 3D SCROLL SEQUENCE (HIGHWAY -> EXCAVATION -> CRANE HOIST -> PIPE JOINT -> UNDERGROUND -> REVEAL) */}
                 <section
                     id="underground"
                     ref={(el) => {
                         highwayTriggerRef.current = el;
                         highwayViewRef.current = el;
                     }}
-                    className="relative h-[320vh] w-full bg-[#c8dff2]"
+                    className="relative h-[360vh] w-full bg-[#111111]"
                 >
                     <div className="sticky top-0 h-screen w-full overflow-hidden">
                         {webglReady ? (
@@ -133,73 +133,92 @@ export default function App() {
                             />
                         ) : (
                             <img
-                                src={assetUrl('assets/images/infra-expressway.jpg')}
+                                src={assetUrl('assets/ezgif-frame-001.jpg')}
                                 alt="Expressway RCC stormwater culvert drainage corridor"
                                 className="h-full w-full object-cover"
                             />
                         )}
 
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#111111]/82 via-[#111111]/25 to-transparent lg:w-[58%]" />
+                        {!currentStage.isFinalReveal && (
+                            <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-r from-[#111111]/72 via-[#111111]/20 to-transparent lg:w-[54%]" />
+                        )}
 
                         {/* Scroll-Synchronized Engineering Documentary Labels */}
-                        <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-5 pb-10 pt-24 sm:px-8 sm:pb-14">
-                            <div className="flex items-center justify-between">
+                        <div className="pointer-events-none absolute inset-0 z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-5 pb-8 pt-24 sm:px-8 sm:pb-10">
+                            <div className="flex items-center justify-between gap-4">
                                 <span className="glass-dark inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
                                     <Layers className="h-3.5 w-3.5" />
                                     Expressway to Underground RCC Drainage
                                 </span>
+                                <span className="glass-dark hidden rounded-full px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-widest text-white/90 sm:inline-flex">
+                                    STAGE 0{highwayStage + 1} / 0{HIGHWAY_JOURNEY_STAGES.length}
+                                </span>
                             </div>
 
-                            <div className="pointer-events-auto max-w-xl">
-                                <div className="glass-dark rounded-3xl p-6 shadow-2xl sm:p-8">
-                                    <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
-                                        {currentStage.tag}
-                                    </div>
-                                    <h2 className="mt-2 font-display text-2xl font-extrabold uppercase leading-tight text-white sm:text-4xl">
-                                        {currentStage.headline}
-                                    </h2>
-                                    <p className="mt-3 text-sm leading-relaxed text-[#d4d4d4] sm:text-base">
-                                        {currentStage.detail}
-                                    </p>
-
-                                    {currentStage.isFinalReveal && (
-                                        <div className="mt-5 flex flex-wrap gap-3">
-                                            <a
-                                                href="#products"
-                                                className="inline-flex items-center gap-2 rounded-full bg-[#E87524] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#f08336]"
-                                            >
-                                                <span>EXPLORE OUR PRODUCTS</span>
-                                                <ArrowRight className="h-3.5 w-3.5" />
-                                            </a>
-                                            <a
-                                                href="#contact"
-                                                className="inline-flex items-center rounded-full border border-white/35 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:border-[#E87524]"
-                                            >
-                                                GET IN TOUCH
-                                            </a>
+                            {currentStage.isFinalReveal ? (
+                                /* Compact bottom action bar on Stage 6 so centered PRV SPUN PIPES artwork remains 100% unobstructed */
+                                <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#111111]/82 px-5 py-3.5 shadow-2xl backdrop-blur-md">
+                                    <div>
+                                        <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#E87524]">
+                                            {currentStage.tag}
                                         </div>
-                                    )}
-
-                                    <div className="mt-5 grid grid-cols-7 gap-1.5">
-                                        {HIGHWAY_JOURNEY_STAGES.map((st, idx) => (
-                                            <div key={st.id} className="space-y-1">
-                                                <div
-                                                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                                                        idx <= highwayStage ? 'bg-[#E87524]' : 'bg-white/20'
-                                                    }`}
-                                                />
-                                                <div
-                                                    className={`hidden text-[9px] font-bold uppercase tracking-wider sm:block ${
-                                                        idx === highwayStage ? 'text-white' : 'text-white/45'
-                                                    }`}
-                                                >
-                                                    0{idx + 1}
-                                                </div>
-                                            </div>
-                                        ))}
+                                        <div className="text-xs font-medium text-[#d4d4d4] sm:text-sm">
+                                            {currentStage.detail}
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <a
+                                            href="#products"
+                                            className="inline-flex items-center gap-2 rounded-full bg-[#E87524] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow transition hover:bg-[#f08336]"
+                                        >
+                                            <span>EXPLORE OUR PRODUCTS</span>
+                                            <ArrowRight className="h-3.5 w-3.5" />
+                                        </a>
+                                        <a
+                                            href="#contact"
+                                            className="inline-flex items-center rounded-full border border-white/35 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:border-[#E87524]"
+                                        >
+                                            GET IN TOUCH
+                                        </a>
                                     </div>
                                 </div>
-                            </div>
+                            ) : (
+                                <div className="pointer-events-auto max-w-xl">
+                                    <div
+                                        key={currentStage.id}
+                                        className="glass-dark rounded-3xl p-5 shadow-2xl transition-all duration-500 sm:p-7"
+                                    >
+                                        <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
+                                            {currentStage.tag}
+                                        </div>
+                                        <h2 className="mt-2 font-display text-2xl font-extrabold uppercase leading-tight text-white sm:text-3xl lg:text-4xl">
+                                            {currentStage.headline}
+                                        </h2>
+                                        <p className="mt-2.5 text-sm leading-relaxed text-[#d4d4d4] sm:text-base">
+                                            {currentStage.detail}
+                                        </p>
+
+                                        <div className="mt-5 grid grid-cols-6 gap-1.5">
+                                            {HIGHWAY_JOURNEY_STAGES.map((st, idx) => (
+                                                <div key={st.id} className="space-y-1">
+                                                    <div
+                                                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                                                            idx <= highwayStage ? 'bg-[#E87524]' : 'bg-white/20'
+                                                        }`}
+                                                    />
+                                                    <div
+                                                        className={`hidden text-[9px] font-bold uppercase tracking-wider sm:block ${
+                                                            idx === highwayStage ? 'text-white' : 'text-white/45'
+                                                        }`}
+                                                    >
+                                                        0{idx + 1}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </section>
