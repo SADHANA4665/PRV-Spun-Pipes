@@ -5,6 +5,7 @@ import { assetUrl } from '../utils/assetUrl';
 import { AssetErrorBoundary } from '../components/AssetErrorBoundary';
 
 const TOTAL_FRAMES = 150;
+const MAX_GPU_TEXTURES = 18;
 
 function getFrameUrl(frameNum) {
     const clamped = Math.min(TOTAL_FRAMES, Math.max(1, frameNum));
@@ -23,12 +24,9 @@ function getStageFromProgress(p) {
 
 const VERTEX_SHADER = `
     varying vec2 vUv;
-    varying float vDepth;
     void main() {
         vUv = uv;
-        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-        vDepth = -mvPosition.z;
-        gl_Position = projectionMatrix * mvPosition;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
 `;
 
@@ -37,17 +35,22 @@ const FRAGMENT_SHADER = `
     uniform sampler2D uTexB;
     uniform float uMix;
     uniform float uSubsurface;
+    uniform float uReady;
     varying vec2 vUv;
 
     void main() {
+        if (uReady < 0.5) {
+            gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
+            return;
+        }
         vec3 colA = texture2D(uTexA, vUv).rgb;
         vec3 colB = texture2D(uTexB, vUv).rgb;
         vec3 color = mix(colA, colB, clamp(uMix, 0.0, 1.0));
 
-        // Subtle cinematic edge vignette + warm subterranean depth contrast (never darkens center concrete)
+        // Subtle cinematic edge vignette + subterranean depth contrast (never darkens center concrete)
         vec2 centered = vUv - 0.5;
         float dist = dot(centered, centered);
-        float vignette = 1.0 - smoothstep(0.18, 0.62, dist) * (0.22 + uSubsurface * 0.14);
+        float vignette = 1.0 - smoothstep(0.20, 0.65, dist) * (0.18 + uSubsurface * 0.12);
         color *= vignette;
 
         gl_FragColor = vec4(color, 1.0);
@@ -55,8 +58,8 @@ const FRAGMENT_SHADER = `
 `;
 
 /**
- * Curved 3D projection stage + GPU dual-texture crossfade + 3D atmospheric dust motes
- * driven continuously by scroll progress and subtle mouse parallax.
+ * Curved 3D projection stage + LRU-cached full-resolution GPU textures (avoids WebGL2 immutable
+ * texStorage2D 1x1 lock bug) + 3D atmospheric dust motes synchronized smoothly with scroll.
  */
 function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, reducedMotion }) {
     const { camera, viewport } = useThree();
@@ -65,14 +68,13 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
     const mouseRef = useRef({ x: 0, y: 0 });
     const smoothProgressRef = useRef(0);
     const lastStageRef = useRef(-1);
-    const activeIndexARef = useRef(-1);
-    const activeIndexBRef = useRef(-1);
 
-    // Lightweight HTMLImageElement cache (only 2 textures live on GPU at any time)
+    // HTMLImageElement cache + LRU Map<frameIdx, THREE.Texture> created at native 1280x720
     const imageCacheRef = useRef(new Array(TOTAL_FRAMES + 1).fill(null));
     const loadedFlagsRef = useRef(new Uint8Array(TOTAL_FRAMES + 1));
+    const gpuTexCacheRef = useRef(new Map());
 
-    // Create curved 16:9 cinema surface so camera parallax produces authentic 3D depth across highway & trench
+    // Curved 16:9 cinema surface so camera parallax produces authentic 3D depth across highway & trench
     const curvedGeo = useMemo(() => {
         const w = 16;
         const h = 9;
@@ -90,46 +92,34 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
         return geo;
     }, []);
 
-    // Two reusable GPU HTML-backed textures initialized with a 1x1 neutral concrete canvas until frame 1 decodes
-    const { texA, texB } = useMemo(() => {
-        const makeTex = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = 1;
-            canvas.height = 1;
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-                ctx.fillStyle = '#bec4ca';
-                ctx.fillRect(0, 0, 1, 1);
-            }
-            const t = new THREE.Texture(canvas);
-            t.minFilter = THREE.LinearFilter;
-            t.magFilter = THREE.LinearFilter;
-            t.generateMipmaps = false;
-            t.colorSpace = THREE.NoColorSpace;
-            t.needsUpdate = true;
-            return t;
-        };
-        return { texA: makeTex(), texB: makeTex() };
+    // Fallback dummy 1x1 texture only referenced while uReady === 0.0 (alpha=0)
+    const fallbackTex = useMemo(() => {
+        const data = new Uint8Array([0, 0, 0, 0]);
+        const t = new THREE.DataTexture(data, 1, 1, THREE.RGBAFormat);
+        t.needsUpdate = true;
+        return t;
     }, []);
 
     const shaderMat = useMemo(
         () =>
             new THREE.ShaderMaterial({
                 uniforms: {
-                    uTexA: { value: texA },
-                    uTexB: { value: texB },
+                    uTexA: { value: fallbackTex },
+                    uTexB: { value: fallbackTex },
                     uMix: { value: 0 },
                     uSubsurface: { value: 0 },
+                    uReady: { value: 0 },
                 },
                 vertexShader: VERTEX_SHADER,
                 fragmentShader: FRAGMENT_SHADER,
+                transparent: true,
                 toneMapped: false,
             }),
-        [texA, texB]
+        [fallbackTex]
     );
 
     // Subtle 3D volumetric atmospheric dust motes floating in front of the curved stage
-    const particleCount = isMobile ? 42 : 85;
+    const particleCount = isMobile ? 38 : 75;
     const { particleGeo, particleMat } = useMemo(() => {
         const positions = new Float32Array(particleCount * 3);
         for (let i = 0; i < particleCount; i++) {
@@ -143,16 +133,16 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         const mat = new THREE.PointsMaterial({
-            size: 0.055,
+            size: 0.05,
             color: '#fff2dc',
             transparent: true,
-            opacity: 0.25,
+            opacity: 0.22,
             depthWrite: false,
         });
         return { particleGeo: geo, particleMat: mat };
     }, [particleCount]);
 
-    // Priority progressive preloader: Frame 1 immediately -> keyframe stride -> all remaining frames
+    // Priority progressive preloader: Frame 1 immediately -> stride of 5 -> remaining frames
     useEffect(() => {
         let cancelled = false;
 
@@ -165,7 +155,7 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
                 const img = new Image();
                 img.decoding = 'async';
                 img.onload = () => {
-                    if (!cancelled) {
+                    if (!cancelled && img.naturalWidth > 0) {
                         imageCacheRef.current[idx] = img;
                         loadedFlagsRef.current[idx] = 1;
                     }
@@ -179,7 +169,6 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
             await loadSingle(1);
             if (cancelled) return;
 
-            // Build priority order: stride of 5 first, then fill intermediate frames
             const order = [];
             for (let i = 6; i <= TOTAL_FRAMES; i += 5) order.push(i);
             for (let i = 2; i <= TOTAL_FRAMES; i++) {
@@ -195,7 +184,6 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
         };
 
         runPreload();
-
         return () => {
             cancelled = true;
         };
@@ -212,19 +200,48 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
         return () => window.removeEventListener('pointermove', onMove);
     }, [isMobile, reducedMotion]);
 
-    // Dispose GPU resources cleanly on unmount
+    // Dispose all GPU textures & geometries cleanly on unmount
     useEffect(() => {
+        const texCache = gpuTexCacheRef.current;
         return () => {
+            texCache.forEach((tex) => tex.dispose());
+            texCache.clear();
             curvedGeo.dispose();
-            texA.dispose();
-            texB.dispose();
+            fallbackTex.dispose();
             shaderMat.dispose();
             particleGeo.dispose();
             particleMat.dispose();
         };
-    }, [curvedGeo, texA, texB, shaderMat, particleGeo, particleMat]);
+    }, [curvedGeo, fallbackTex, shaderMat, particleGeo, particleMat]);
 
-    // Find nearest already-decoded frame so scrolling never flickers or blanks
+    const getOrCreateFrameTexture = (frameIdx) => {
+        const cache = gpuTexCacheRef.current;
+        if (cache.has(frameIdx)) {
+            const existing = cache.get(frameIdx);
+            cache.delete(frameIdx);
+            cache.set(frameIdx, existing);
+            return existing;
+        }
+        const img = imageCacheRef.current[frameIdx];
+        if (!img || !img.complete || img.naturalWidth === 0) return null;
+
+        const tex = new THREE.Texture(img);
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.needsUpdate = true;
+
+        cache.set(frameIdx, tex);
+        if (cache.size > MAX_GPU_TEXTURES) {
+            const oldestKey = cache.keys().next().value;
+            const oldestTex = cache.get(oldestKey);
+            cache.delete(oldestKey);
+            oldestTex?.dispose();
+        }
+        return tex;
+    };
+
     const findNearestLoaded = (target) => {
         if (loadedFlagsRef.current[target]) return target;
         for (let d = 1; d < TOTAL_FRAMES; d++) {
@@ -240,7 +257,6 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
         const dt = Math.min(delta, 0.05);
         const rawP = Math.min(1, Math.max(0, scrollProgressRef.current || 0));
 
-        // Smooth bidirectional damping for silk-smooth forward & reverse scrubbing
         const k = reducedMotion ? 1 : 1 - Math.exp(-12 * dt);
         smoothProgressRef.current = THREE.MathUtils.lerp(smoothProgressRef.current, rawP, k);
         const p = smoothProgressRef.current;
@@ -251,7 +267,6 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
             onStageChange?.(st);
         }
 
-        // Map scroll progress [0..1] to exact continuous frame [1..150]
         const exactFrame = 1 + p * (TOTAL_FRAMES - 1);
         const idxA = Math.min(TOTAL_FRAMES, Math.max(1, Math.floor(exactFrame)));
         const idxB = Math.min(TOTAL_FRAMES, idxA + 1);
@@ -260,32 +275,23 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
         const resolvedA = findNearestLoaded(idxA);
         const resolvedB = findNearestLoaded(idxB);
 
-        if (resolvedA > 0 && resolvedA !== activeIndexARef.current) {
-            const img = imageCacheRef.current[resolvedA];
-            if (img && img.complete && img.naturalWidth > 0) {
-                texA.image = img;
-                texA.needsUpdate = true;
-                activeIndexARef.current = resolvedA;
-            }
-        }
-        if (resolvedB > 0 && resolvedB !== activeIndexBRef.current) {
-            const img = imageCacheRef.current[resolvedB];
-            if (img && img.complete && img.naturalWidth > 0) {
-                texB.image = img;
-                texB.needsUpdate = true;
-                activeIndexBRef.current = resolvedB;
-            }
+        const texAObj = resolvedA > 0 ? getOrCreateFrameTexture(resolvedA) : null;
+        const texBObj = resolvedB > 0 ? getOrCreateFrameTexture(resolvedB) : null;
+
+        if (texAObj) {
+            shaderMat.uniforms.uTexA.value = texAObj;
+            shaderMat.uniforms.uTexB.value = texBObj || texAObj;
+            shaderMat.uniforms.uMix.value = texBObj && resolvedA !== resolvedB ? frac : 0;
+            shaderMat.uniforms.uReady.value = 1;
+        } else {
+            shaderMat.uniforms.uReady.value = 0;
         }
 
-        shaderMat.uniforms.uMix.value = resolvedA === resolvedB ? 0 : frac;
-        // Subsurface atmospheric intensity peaks while underground (stages 2-5)
         const subsurface = Math.sin(Math.min(1, Math.max(0, (p - 0.1) / 0.82)) * Math.PI);
         shaderMat.uniforms.uSubsurface.value = subsurface;
 
-        // 3D curved cinema plane responsive cover scaling so zero gaps ever appear on any aspect ratio
         if (meshRef.current) {
             const baseCover = Math.max(viewport.width / 16, viewport.height / 9);
-            // Cinematic 3D zoom curve: gentle push-in during excavation & jointing, pullback on final reveal
             const dolly =
                 1.05 +
                 Math.sin(p * Math.PI) * 0.055 -
@@ -293,25 +299,22 @@ function Highway3DSequenceStage({ scrollProgressRef, onStageChange, isMobile, re
             const scale = baseCover * dolly;
             meshRef.current.scale.set(scale, scale, scale);
 
-            // Subtle 3D tilt following scroll descent and pointer parallax
             const targetRotY = (reducedMotion || isMobile ? 0 : mouseRef.current.x * 0.038) + Math.sin(p * Math.PI * 2) * 0.018;
             const targetRotX = (reducedMotion || isMobile ? 0 : -mouseRef.current.y * 0.024) + (subsurface - 0.4) * 0.022;
             meshRef.current.rotation.y = THREE.MathUtils.lerp(meshRef.current.rotation.y, targetRotY, 1 - Math.exp(-6 * dt));
             meshRef.current.rotation.x = THREE.MathUtils.lerp(meshRef.current.rotation.x, targetRotX, 1 - Math.exp(-6 * dt));
         }
 
-        // Camera gentle 3D drift
         const camX = reducedMotion || isMobile ? 0 : mouseRef.current.x * 0.25;
         const camY = reducedMotion || isMobile ? 0 : -mouseRef.current.y * 0.16;
         camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, 1 - Math.exp(-5 * dt));
         camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, 1 - Math.exp(-5 * dt));
         camera.lookAt(0, 0, 0);
 
-        // Volumetric 3D dust motes drift softly in front of the underground scene
         if (particlesRef.current && !reducedMotion) {
             particlesRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.15) * 0.08;
             particlesRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.18;
-            particleMat.opacity = 0.12 + subsurface * 0.32;
+            particleMat.opacity = 0.12 + subsurface * 0.3;
         }
     });
 
@@ -332,7 +335,7 @@ export function HighwayUndergroundScene({
 }) {
     return (
         <AssetErrorBoundary>
-            {/* Instant first-frame backdrop so WebGL init never shows a blank or black flash */}
+            {/* Instant first-frame backdrop visible while textures warm up or if WebGL yields */}
             <img
                 src={getFrameUrl(1)}
                 alt=""

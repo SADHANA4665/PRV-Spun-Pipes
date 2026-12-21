@@ -97,7 +97,7 @@ export const PRODUCTS = [
         id: 'interlocking-pipes',
         code: 'PRODUCT 03',
         name: 'Interlocking Pipes',
-        image: assetUrl('assets/products/interlocking-pipes.jpg'),
+        image: assetUrl('assets/interlocking-pipe.png'),
         render3d: null,
         shortDesc: 'Interlocking concrete pipe solutions for infrastructure requirements.',
         application: 'Aligned underground conduits, deep trenches, and highway cross-drainage.',
@@ -117,7 +117,7 @@ export const PRODUCTS = [
         id: 'rcc-well-rings',
         code: 'PRODUCT 05',
         name: 'RCC Well Rings',
-        image: assetUrl('assets/products/rcc-well-rings.jpg'),
+        image: assetUrl('assets/rcc-well-rings.png'),
         render3d: null,
         shortDesc: 'Precast RCC well rings for construction applications.',
         application: 'Inspection chambers, well construction, rainwater harvesting pits, and sumps.',
@@ -137,7 +137,7 @@ export const PRODUCTS = [
         id: 'precast-slabs',
         code: 'PRODUCT 07',
         name: 'Precast Slabs',
-        image: assetUrl('assets/products/precast-slabs.jpg'),
+        image: assetUrl('assets/precast-slabs.png'),
         render3d: null,
         shortDesc: 'Precast cement slabs for infrastructure and construction requirements.',
         application: 'Drainage trench covers, utility corridor decking, and civil infrastructure slabs.',
@@ -146,23 +146,56 @@ export const PRODUCTS = [
 ];
 
 export const MANUFACTURING_STANDARD_CLASSES = {
+    heading: 'ENGINEERED TO MEET INDUSTRY STANDARDS',
+    classesBadge: 'NP2 | NP3 | NP4',
     statement: 'PRV Spun Pipes manufactures NP2, NP3 and NP4 class pipes in accordance with IS 458:2003.',
     standardCode: 'IS 458:2003',
+    backgroundImage: assetUrl('assets/underground-rcc-installation.png'),
     classes: [
         {
             code: 'NP2',
             title: 'NP2 Class RCC Pipes',
+            image: assetUrl('assets/np2-rcc-pipe.png'),
             summary: 'Manufactured in accordance with IS 458:2003 for standard drainage and civil infrastructure works.',
         },
         {
             code: 'NP3',
             title: 'NP3 Class RCC Pipes',
+            image: assetUrl('assets/np3-rcc-pipe.png'),
             summary: 'Manufactured in accordance with IS 458:2003 for demanding highway and heavy civil infrastructure requirements.',
         },
         {
             code: 'NP4',
             title: 'NP4 Class RCC Pipes',
+            image: assetUrl('assets/np4-rcc-pipe.png'),
             summary: 'Manufactured in accordance with IS 458:2003 for high-load infrastructure and expressway culvert networks.',
+        },
+    ],
+};
+
+export const WHY_CHOOSE_PRV = {
+    paragraph:
+        'With over 30 years of experience in concrete infrastructure manufacturing, PRV Spun Pipes delivers reliable RCC pipe solutions for demanding infrastructure and construction projects. Serving Tamil Nadu, Andhra Pradesh, Kerala and Karnataka, we combine manufacturing expertise, quality-focused processes and dependable product solutions to support infrastructure development across South India.',
+    highlights: [
+        {
+            num: '01',
+            title: '30+ YEARS OF EXPERIENCE',
+            detail: 'Over three decades of experience in concrete pipe manufacturing and infrastructure solutions.',
+        },
+        {
+            num: '02',
+            title: 'QUALITY-FOCUSED MANUFACTURING',
+            detail: 'Manufacturing concrete products with attention to material quality, consistency and applicable industry standards.',
+        },
+        {
+            num: '03',
+            title: 'FOUR-STATE PRESENCE',
+            detail: 'Supporting infrastructure and construction requirements across Tamil Nadu, Andhra Pradesh, Kerala and Karnataka.',
+        },
+        {
+            num: '04',
+            title: 'INFRASTRUCTURE SOLUTIONS',
+            detail: 'Serving highways, expressways, drainage networks, logistics parks, industrial developments and other infrastructure projects.',
         },
     ],
 };

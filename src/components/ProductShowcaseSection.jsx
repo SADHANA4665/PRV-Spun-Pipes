@@ -43,34 +43,42 @@ export function ProductShowcaseSection({ isMobile, reducedMotion }) {
                 });
             }
 
-            gsap.from('.product-card-reveal', {
-                y: 38,
-                scale: 0.96,
-                opacity: 0,
-                duration: 0.72,
-                stagger: 0.09,
-                ease: 'power3.out',
-                clearProps: 'transform',
-                scrollTrigger: {
-                    trigger: '.products-grid-wrap',
-                    start: 'top 82%',
-                    toggleActions: 'play none none reverse',
-                },
-            });
+            // Animate vertical depth & scale without setting opacity:0 so cards never vanish if triggers shift
+            gsap.fromTo(
+                '.product-card-reveal',
+                { y: 26, scale: 0.98 },
+                {
+                    y: 0,
+                    scale: 1,
+                    duration: 0.65,
+                    stagger: 0.07,
+                    ease: 'power3.out',
+                    clearProps: 'transform',
+                    scrollTrigger: {
+                        trigger: '.products-grid-wrap',
+                        start: 'top 86%',
+                        once: true,
+                    },
+                }
+            );
 
-            gsap.from('.standard-card-reveal', {
-                y: 26,
-                opacity: 0,
-                duration: 0.65,
-                stagger: 0.1,
-                ease: 'power3.out',
-                clearProps: 'transform',
-                scrollTrigger: {
-                    trigger: '.standards-panel-wrap',
-                    start: 'top 85%',
-                    toggleActions: 'play none none reverse',
-                },
-            });
+            gsap.fromTo(
+                '.standard-card-reveal',
+                { y: 20, scale: 0.98 },
+                {
+                    y: 0,
+                    scale: 1,
+                    duration: 0.6,
+                    stagger: 0.09,
+                    ease: 'power3.out',
+                    clearProps: 'transform',
+                    scrollTrigger: {
+                        trigger: '.standards-panel-wrap',
+                        start: 'top 88%',
+                        once: true,
+                    },
+                }
+            );
         }, sectionRef);
 
         return () => ctx.revert();
@@ -157,42 +165,76 @@ export function ProductShowcaseSection({ isMobile, reducedMotion }) {
                     ))}
                 </div>
 
-                {/* NP2, NP3 & NP4 Manufacturing Standards Panel (IS 458:2003) */}
-                <div className="standards-panel-wrap mt-16 overflow-hidden rounded-3xl border border-[#111111]/12 bg-[#16181c] p-7 text-white shadow-[0_24px_65px_rgba(17,17,17,0.16)] sm:p-10">
-                    <div className="flex flex-col justify-between gap-6 border-b border-white/12 pb-8 lg:flex-row lg:items-end">
+                {/* NP2, NP3 & NP4 Manufacturing Standards Panel (IS 458:2003) with Underground Pipe Installation Backdrop */}
+                <div className="standards-panel-wrap relative mt-16 overflow-hidden rounded-3xl border border-[#111111]/15 bg-[#15171b] p-7 text-white shadow-[0_24px_65px_rgba(17,17,17,0.18)] sm:p-10">
+                    {/* Underground Concrete Pipe Installation Background Visual */}
+                    <img
+                        src={MANUFACTURING_STANDARD_CLASSES.backgroundImage}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#13151a]/90 via-[#15171b]/82 to-[#111216]/94"
+                    />
+
+                    <div className="relative z-10 flex flex-col justify-between gap-6 border-b border-white/15 pb-8 lg:flex-row lg:items-end">
                         <div className="max-w-3xl">
-                            <span className="inline-flex items-center gap-2 rounded-full border border-[#E87524]/45 bg-[#E87524]/15 px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
+                            <span className="inline-flex items-center gap-2 rounded-full border border-[#E87524]/50 bg-[#E87524]/15 px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
                                 <ShieldCheck className="h-3.5 w-3.5" />
-                                {MANUFACTURING_STANDARD_CLASSES.standardCode} Standard Compliance
+                                {MANUFACTURING_STANDARD_CLASSES.heading}
                             </span>
-                            <h3 className="mt-3 font-display text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">
+                            <div className="mt-3 font-mono text-lg font-extrabold tracking-[0.22em] text-[#E87524] sm:text-xl">
+                                {MANUFACTURING_STANDARD_CLASSES.classesBadge}
+                            </div>
+                            <h3 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">
                                 {MANUFACTURING_STANDARD_CLASSES.statement}
                             </h3>
                         </div>
-                        <div className="inline-flex shrink-0 items-center rounded-2xl border border-[#E87524]/45 bg-[#202020] px-5 py-3 font-mono text-sm font-extrabold tracking-widest text-[#E87524]">
+                        <div className="inline-flex shrink-0 items-center rounded-2xl border border-[#E87524]/55 bg-[#1c1f24]/90 px-5 py-3 font-mono text-sm font-extrabold tracking-widest text-[#E87524] shadow-lg backdrop-blur-sm">
                             {MANUFACTURING_STANDARD_CLASSES.standardCode}
                         </div>
                     </div>
 
-                    <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+                    <div className="relative z-10 mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
                         {MANUFACTURING_STANDARD_CLASSES.classes.map((cls) => (
-                            <div
+                            <article
                                 key={cls.code}
-                                className="standard-card-reveal rounded-2xl border border-white/10 bg-[#202020]/90 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#E87524]/60"
+                                className="standard-card-reveal group flex flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#1e2127]/95 shadow-[0_18px_48px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all duration-300 hover:-translate-y-2 hover:border-[#E87524] hover:shadow-[0_24px_60px_rgba(232,117,36,0.24)]"
                             >
-                                <div className="flex items-center justify-between">
-                                    <span className="font-display text-3xl font-extrabold text-[#E87524]">
+                                {/* Large Photorealistic NP Class RCC Concrete Pipe Visual */}
+                                <div className="relative flex h-52 items-center justify-center overflow-hidden bg-[#f4f3ef] p-4 sm:h-56">
+                                    <span className="absolute left-3.5 top-3.5 z-10 rounded-full bg-[#111111] px-3 py-1 font-mono text-xs font-extrabold tracking-widest text-[#E87524]">
                                         {cls.code}
                                     </span>
-                                    <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#d4d4d4]">
+                                    <span className="absolute right-3.5 top-3.5 z-10 rounded-full border border-[#111111]/12 bg-white/95 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111]">
                                         {MANUFACTURING_STANDARD_CLASSES.standardCode}
                                     </span>
+                                    <img
+                                        src={cls.image}
+                                        alt={cls.title}
+                                        loading="lazy"
+                                        className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
+                                    />
                                 </div>
-                                <h4 className="mt-3 font-display text-lg font-bold text-white">{cls.title}</h4>
-                                <p className="mt-2 text-xs leading-relaxed text-[#b8b8b8] sm:text-sm">
-                                    {cls.summary}
-                                </p>
-                            </div>
+
+                                <div className="flex flex-1 flex-col justify-between p-6">
+                                    <div>
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-display text-3xl font-extrabold text-[#E87524]">
+                                                {cls.code}
+                                            </span>
+                                            <span className="h-1.5 w-10 rounded-full bg-[#E87524]/70" />
+                                        </div>
+                                        <h4 className="mt-2 font-display text-lg font-bold text-white">{cls.title}</h4>
+                                        <p className="mt-2 text-xs leading-relaxed text-[#c6c9ce] sm:text-sm">
+                                            {cls.summary}
+                                        </p>
+                                    </div>
+                                </div>
+                            </article>
                         ))}
                     </div>
                 </div>

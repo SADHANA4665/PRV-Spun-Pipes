@@ -16,8 +16,8 @@ export function CinematicHero({ reducedMotion, onVideoReady }) {
     useEffect(() => {
         const video = videoRef.current;
         if (video) {
-            video.defaultPlaybackRate = 0.72;
-            video.playbackRate = 0.72;
+            video.defaultPlaybackRate = 0.7;
+            video.playbackRate = 0.7;
             video.play().catch(() => {
                 // Autoplay handled silently if browser requires interaction
             });
@@ -72,19 +72,19 @@ export function CinematicHero({ reducedMotion, onVideoReady }) {
                         playsInline
                         preload="auto"
                         onLoadedMetadata={(e) => {
-                            e.currentTarget.defaultPlaybackRate = 0.72;
-                            e.currentTarget.playbackRate = 0.72;
+                            e.currentTarget.defaultPlaybackRate = 0.7;
+                            e.currentTarget.playbackRate = 0.7;
                         }}
                         onLoadedData={(e) => {
-                            e.currentTarget.playbackRate = 0.72;
+                            e.currentTarget.playbackRate = 0.7;
                             onVideoReady?.();
                         }}
                         onCanPlay={(e) => {
-                            e.currentTarget.playbackRate = 0.72;
+                            e.currentTarget.playbackRate = 0.7;
                             onVideoReady?.();
                         }}
                         onPlay={(e) => {
-                            e.currentTarget.playbackRate = 0.72;
+                            e.currentTarget.playbackRate = 0.7;
                         }}
                         onError={() => {
                             setVideoFailed(true);

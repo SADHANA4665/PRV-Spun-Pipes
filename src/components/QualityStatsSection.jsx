@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Award, CheckCircle2, FileCheck2, MapPin } from 'lucide-react';
-import { QUALITY_HIGHLIGHTS, STATS } from '../data/siteData';
+import { QUALITY_HIGHLIGHTS, SITE_CONFIG, STATS, WHY_CHOOSE_PRV } from '../data/siteData';
 import { assetUrl } from '../utils/assetUrl';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -40,9 +40,20 @@ const STATES = [
 
 export function QualityStatsSection({ reducedMotion }) {
     const sectionRef = useRef(null);
+    const footprintRef = useRef(null);
+    const footprintVideoRef = useRef(null);
     const pipeRowARef = useRef(null);
     const pipeRowBRef = useRef(null);
+    const [footprintVideoFailed, setFootprintVideoFailed] = useState(false);
     const [activeState, setActiveState] = useState(0);
+
+    useEffect(() => {
+        if (footprintVideoRef.current) {
+            footprintVideoRef.current.play().catch(() => {
+                // Silent autoplay fallback
+            });
+        }
+    }, []);
 
     useEffect(() => {
         if (reducedMotion) return;
@@ -86,19 +97,40 @@ export function QualityStatsSection({ reducedMotion }) {
                 });
             }
 
-            gsap.from('.stat-card-reveal', {
-                y: 28,
-                opacity: 0,
-                duration: 0.75,
-                stagger: 0.1,
-                ease: 'power3.out',
-                clearProps: 'transform',
-                scrollTrigger: {
-                    trigger: '.stats-grid-wrap',
-                    start: 'top 84%',
-                    once: true,
-                },
-            });
+            if (footprintVideoRef.current && footprintRef.current) {
+                gsap.fromTo(
+                    footprintVideoRef.current,
+                    { scale: 1.08, yPercent: -3 },
+                    {
+                        scale: 1.0,
+                        yPercent: 3,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: footprintRef.current,
+                            start: 'top bottom',
+                            end: 'bottom top',
+                            scrub: true,
+                        },
+                    }
+                );
+            }
+
+            gsap.fromTo(
+                '.stat-card-reveal',
+                { y: 18 },
+                {
+                    y: 0,
+                    duration: 0.65,
+                    stagger: 0.08,
+                    ease: 'power3.out',
+                    clearProps: 'transform',
+                    scrollTrigger: {
+                        trigger: '.stats-grid-wrap',
+                        start: 'top 86%',
+                        once: true,
+                    },
+                }
+            );
 
             gsap.utils.toArray('.stat-counter').forEach((el) => {
                 const target = Number(el.dataset.target);
@@ -238,18 +270,68 @@ export function QualityStatsSection({ reducedMotion }) {
                     </div>
                 </div>
 
-                {/* Why Choose PRV Spun Pipe */}
+                {/* Why Choose PRV Spun Pipe — Enhanced Company Presence & 4 Engineering Pillars */}
                 <div className="mt-24">
-                    <div className="mb-10">
-                        <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
-                            Why Choose PRV Spun Pipe
-                        </span>
-                        <h3 className="mt-2 font-display text-2xl font-extrabold uppercase text-white sm:text-4xl">
-                            PROVEN PRESENCE ACROSS SOUTH INDIA
-                        </h3>
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                        <div className="lg:col-span-7">
+                            <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
+                                Why Choose PRV Spun Pipe
+                            </span>
+                            <h3 className="mt-2 font-display text-2xl font-extrabold uppercase text-white sm:text-4xl">
+                                PROVEN PRESENCE ACROSS SOUTH INDIA
+                            </h3>
+                            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#d4d4d4] sm:text-base">
+                                {WHY_CHOOSE_PRV.paragraph}
+                            </p>
+                        </div>
+
+                        {/* Authentic RCC Concrete Pipe Photography Highlight */}
+                        <div className="lg:col-span-5">
+                            <div className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-white/15 bg-[#1b1e23] shadow-2xl">
+                                <img
+                                    src={assetUrl('assets/underground-rcc-installation.png')}
+                                    alt="PRV Spun Pipes RCC concrete pipe installation along highway corridor"
+                                    loading="lazy"
+                                    className="h-full w-full object-cover"
+                                />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111111]/85 via-transparent to-transparent" />
+                                <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between">
+                                    <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#E87524]">
+                                        TN · AP · KL · KA
+                                    </span>
+                                    <span className="rounded-full border border-white/20 bg-[#111111]/75 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+                                        IS 458:2003 · 30+ Years
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="stats-grid-wrap grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    {/* Four Professional Content Highlights */}
+                    <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+                        {WHY_CHOOSE_PRV.highlights.map((item) => (
+                            <div
+                                key={item.num}
+                                className="group rounded-3xl border border-white/12 bg-[#1c1f24]/95 p-6 shadow-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#E87524]/70"
+                            >
+                                <div className="flex items-center justify-between">
+                                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E87524]/15 font-mono text-sm font-extrabold text-[#E87524] ring-1 ring-[#E87524]/35">
+                                        {item.num}
+                                    </span>
+                                    <span className="h-0.5 w-8 rounded-full bg-white/15 transition-colors group-hover:bg-[#E87524]" />
+                                </div>
+                                <h4 className="mt-4 font-display text-base font-extrabold uppercase tracking-tight text-white">
+                                    {item.title}
+                                </h4>
+                                <p className="mt-2 text-xs leading-relaxed text-[#b8b8b8] sm:text-sm">
+                                    {item.detail}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Verified Metric Cards with Animated Counters */}
+                    <div className="stats-grid-wrap mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {STATS.map((st) => (
                             <div
                                 key={st.label}
@@ -278,37 +360,66 @@ export function QualityStatsSection({ reducedMotion }) {
                     </div>
                 </div>
 
-                {/* Interactive 4-State Service Footprint */}
-                <div className="mt-16 rounded-3xl border border-white/12 bg-[#202020] p-6 sm:p-10">
-                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                {/* Interactive 4-State Service Footprint with Full-Section Transport Video Background */}
+                <div
+                    ref={footprintRef}
+                    className="relative mt-16 overflow-hidden rounded-3xl border border-white/15 bg-[#16181c] p-6 shadow-2xl sm:p-10"
+                >
+                    {/* Full-section highway & RCC pipe transportation video background */}
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                        {!footprintVideoFailed ? (
+                            <video
+                                ref={footprintVideoRef}
+                                src={SITE_CONFIG.logisticsVideoSrc}
+                                poster={assetUrl('assets/images/infra-highway.jpg')}
+                                autoPlay
+                                muted
+                                loop
+                                playsInline
+                                preload="metadata"
+                                onError={() => setFootprintVideoFailed(true)}
+                                className="h-full w-full object-cover"
+                            />
+                        ) : (
+                            <img
+                                src={assetUrl('assets/images/infra-highway.jpg')}
+                                alt=""
+                                className="h-full w-full object-cover"
+                            />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#111111]/86 via-[#111111]/72 to-[#111111]/64" />
+                    </div>
+
+                    <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
                         <div className="lg:col-span-5">
-                            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#E87524]">
+                            <div className="inline-flex items-center gap-2 rounded-full border border-[#E87524]/40 bg-[#111111]/70 px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#E87524] backdrop-blur-sm">
                                 <MapPin className="h-4 w-4" />
                                 Regional Infrastructure Footprint
                             </div>
-                            <h4 className="mt-2 font-display text-2xl font-extrabold uppercase sm:text-3xl">
+                            <h4 className="mt-3 font-display text-2xl font-extrabold uppercase text-white drop-shadow sm:text-3xl">
                                 Serving 4 South Indian States
                             </h4>
-                            <p className="mt-2 text-sm leading-relaxed text-[#A6A6A6]">
-                                Select a state to inspect regional infrastructure coverage for civil, NHAI, and PWD works.
+                            <p className="mt-2 text-sm leading-relaxed text-[#e0e0e0]">
+                                Tamil Nadu · Andhra Pradesh · Kerala · Karnataka — Select a state to inspect regional
+                                supply coverage across civil, NHAI, and PWD infrastructure projects.
                             </p>
 
-                            <div className="mt-4 grid grid-cols-2 gap-3">
+                            <div className="mt-5 grid grid-cols-2 gap-3">
                                 {STATES.map((st, idx) => (
                                     <button
                                         key={st.name}
                                         type="button"
                                         onClick={() => setActiveState(idx)}
-                                        className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-bold transition-all ${
+                                        className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-bold backdrop-blur-md transition-all ${
                                             activeState === idx
-                                                ? 'border-[#E87524] bg-[#E87524]/18 text-white shadow-lg'
-                                                : 'border-white/10 bg-[#111111]/60 text-[#A6A6A6] hover:border-white/25 hover:text-white'
+                                                ? 'border-[#E87524] bg-[#E87524]/25 text-white shadow-lg'
+                                                : 'border-white/15 bg-[#111111]/75 text-[#d4d4d4] hover:border-white/35 hover:text-white'
                                         }`}
                                     >
                                         <span>{st.name}</span>
                                         <span
                                             className={`font-mono text-[10px] ${
-                                                activeState === idx ? 'text-[#E87524]' : 'text-white/40'
+                                                activeState === idx ? 'text-[#E87524]' : 'text-white/55'
                                             }`}
                                         >
                                             0{idx + 1}
@@ -319,7 +430,7 @@ export function QualityStatsSection({ reducedMotion }) {
                         </div>
 
                         <div className="lg:col-span-7">
-                            <div className="flex flex-col items-center justify-between gap-6 rounded-2xl border border-white/10 bg-[#111111] p-6 sm:flex-row">
+                            <div className="flex flex-col items-center justify-between gap-6 rounded-2xl border border-white/15 bg-[#111111]/78 p-6 shadow-xl backdrop-blur-md sm:flex-row">
                                 <svg
                                     className="h-60 w-52 shrink-0"
                                     viewBox="40 20 270 380"
@@ -330,7 +441,7 @@ export function QualityStatsSection({ reducedMotion }) {
                                         onClick={() => setActiveState(3)}
                                         className="cursor-pointer transition-all duration-300"
                                         fill={activeState === 3 ? '#E87524' : '#3a3a3a'}
-                                        fillOpacity={activeState === 3 ? 0.85 : 0.4}
+                                        fillOpacity={activeState === 3 ? 0.85 : 0.45}
                                         stroke="#ffffff"
                                         strokeOpacity="0.55"
                                         strokeWidth="2"
@@ -340,7 +451,7 @@ export function QualityStatsSection({ reducedMotion }) {
                                         onClick={() => setActiveState(1)}
                                         className="cursor-pointer transition-all duration-300"
                                         fill={activeState === 1 ? '#E87524' : '#3a3a3a'}
-                                        fillOpacity={activeState === 1 ? 0.85 : 0.4}
+                                        fillOpacity={activeState === 1 ? 0.85 : 0.45}
                                         stroke="#ffffff"
                                         strokeOpacity="0.55"
                                         strokeWidth="2"
@@ -350,7 +461,7 @@ export function QualityStatsSection({ reducedMotion }) {
                                         onClick={() => setActiveState(0)}
                                         className="cursor-pointer transition-all duration-300"
                                         fill={activeState === 0 ? '#E87524' : '#3a3a3a'}
-                                        fillOpacity={activeState === 0 ? 0.85 : 0.4}
+                                        fillOpacity={activeState === 0 ? 0.85 : 0.45}
                                         stroke="#ffffff"
                                         strokeOpacity="0.55"
                                         strokeWidth="2"
@@ -360,7 +471,7 @@ export function QualityStatsSection({ reducedMotion }) {
                                         onClick={() => setActiveState(2)}
                                         className="cursor-pointer transition-all duration-300"
                                         fill={activeState === 2 ? '#E87524' : '#3a3a3a'}
-                                        fillOpacity={activeState === 2 ? 0.85 : 0.4}
+                                        fillOpacity={activeState === 2 ? 0.85 : 0.45}
                                         stroke="#ffffff"
                                         strokeOpacity="0.55"
                                         strokeWidth="2"
@@ -415,7 +526,7 @@ export function QualityStatsSection({ reducedMotion }) {
                                     <h5 className="mt-1 font-display text-2xl font-extrabold text-white">
                                         {STATES[activeState].name}
                                     </h5>
-                                    <p className="mt-3 text-sm leading-relaxed text-[#A6A6A6]">
+                                    <p className="mt-3 text-sm leading-relaxed text-[#d4d4d4]">
                                         {STATES[activeState].note}
                                     </p>
                                 </div>
